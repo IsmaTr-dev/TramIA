@@ -3,6 +3,7 @@ package dev.tramia.expediente;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.tramia.Ejemplos;
+import dev.tramia.comun.Actor;
 import dev.tramia.comun.CodigoError;
 import dev.tramia.comun.Fallo;
 import java.util.List;
@@ -34,6 +35,21 @@ class EdicionExpedienteTest extends DominioTest {
     assertThat(
             jdbc.queryForObject("select version from expediente where id = ?", Integer.class, id))
         .isEqualTo(1);
+  }
+
+  @Test
+  void anotaQuienHizoElUltimoCambioSinTocarQuienLoCreo() {
+    expedientes.guardarFormulario(
+        id, "SOLICITUD", 0, Ejemplos.solicitud(), Actor.manual("otra-tramitadora"), clave());
+
+    var fila =
+        jdbc.queryForMap(
+            "select creado_por, actualizado_por, actualizado_en > creado_en as posterior from expediente where id = ?",
+            id);
+    assertThat(fila)
+        .containsEntry("creado_por", ANA.usuario())
+        .containsEntry("actualizado_por", "otra-tramitadora")
+        .containsEntry("posterior", true);
   }
 
   @Test

@@ -282,3 +282,15 @@ Controladores REST, login y almacenamiento de ficheros (bloque 3).
 - Todo cambio deja un evento de auditoría. Si la operación falla, no queda ni evento ni número consumido.
 - El usuario de la aplicación recibe un error de permisos al modificar o borrar la auditoría.
 - `./mvnw verify` pasa en local.
+
+## Resultado (2026-12-31)
+
+Los criterios se cumplen: `./mvnw verify` pasa en local. Desde un entorno nuevo, el sistema completo arranca sano con Compose, y `scripts/verificar-permisos.sh` y `scripts/verificar-mcp.py` pasan. La CI no se ha ejecutado todavía sobre esta rama.
+
+Concretado al implementarlo:
+
+- La librería de JSON Schema es la 3.0.9, la última publicada en Maven Central.
+- Los importes se leen de JSONB como decimales exactos.
+- Una petición repetida a la vez que la primera la espera, con un bloqueo de PostgreSQL sobre la clave.
+- Una fase sin formulario, como Cierre, no admite guardado: un expediente cerrado no cambia.
+- La aplicación tampoco puede cambiar ni borrar la ficha de un documento.

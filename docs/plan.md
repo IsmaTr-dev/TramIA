@@ -113,7 +113,7 @@ Se hacen en orden, con una sesión nueva por bloque y tests primero.
 |---|---|---|---|
 | 0 | [Base](bloques/00-base.md): repo, documentación, esqueletos, Compose y CI | Los servicios vacíos arrancan juntos | Hecho |
 | 1 | [Prueba de `defer` (código desechable, con coste)](bloques/01-prueba-defer.md) | Una aprobación sobrevive a un reinicio | Hecho |
-| 2 | [Dominio: modelo, fases, transiciones y auditoría](bloques/02-dominio.md) | Los tests impiden avanzar si falta algo | Pendiente |
+| 2 | [Dominio: modelo, fases, transiciones y auditoría](bloques/02-dominio.md) | Los tests impiden avanzar si falta algo | Hecho |
 | 3 | [API REST, login, documentos y OpenAPI](bloques/03-api.md) | Se tramita un expediente entero por API | Pendiente |
 | 4 | [Angular: login, buscador y alta manual](bloques/04-angular-buscador-alta.md) | Se crea y se encuentra un expediente | Pendiente |
 | 5 | [Angular: escritorio de tramitación](bloques/05-angular-escritorio.md) | Se llega al cierre a mano | Pendiente |

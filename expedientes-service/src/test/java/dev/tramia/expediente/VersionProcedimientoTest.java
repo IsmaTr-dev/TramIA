@@ -1,6 +1,7 @@
 package dev.tramia.expediente;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.tramia.Ejemplos;
 import dev.tramia.comun.CodigoError;
@@ -86,6 +87,28 @@ class VersionProcedimientoTest extends DominioTest {
     assertThat(versionDe(nuevo)).isEqualTo(2);
     error(
         CodigoError.REQUISITOS_PENDIENTES, () -> expedientes.crear(sinNada(codigo), ANA, clave()));
+  }
+
+  @Test
+  void unExpedienteNoPuedeApuntarAUnaFaseDeOtraVersion() {
+    var codigo = nuevoProcedimiento();
+    publicar(codigo, 1, false, null);
+    var antiguo = expedientes.crear(sinNada(codigo), ANA, clave()).expedienteId();
+    publicar(codigo, 2, false, null);
+
+    assertThatThrownBy(() ->
+            dueno.update(
+                """
+                update expediente set fase_actual_id = (
+                  select f.id from fase f
+                  join procedimiento_version v on v.id = f.procedimiento_version_id and v.numero = 2
+                  join procedimiento p on p.id = v.procedimiento_id and p.codigo = ?
+                  where f.codigo = 'FIN')
+                where id = ?
+                """,
+                codigo,
+                antiguo))
+        .hasStackTraceContaining("violates foreign key constraint");
   }
 
   private String nuevoProcedimiento() {

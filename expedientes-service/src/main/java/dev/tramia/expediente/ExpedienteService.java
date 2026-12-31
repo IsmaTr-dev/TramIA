@@ -121,6 +121,11 @@ public class ExpedienteService {
                 CodigoError.FASE_NO_EDITABLE,
                 "Solo se puede editar la fase actual, " + actual.getCodigo());
           }
+          if (actual.getFormularioSchema() == null) {
+            throw new ErrorDominio(
+                CodigoError.FASE_NO_EDITABLE,
+                "La fase " + actual.getCodigo() + " no tiene formulario");
+          }
           var limpios = Formularios.sinVacios(datos);
           var inicial = faseInicial(expediente);
           var solicitud =

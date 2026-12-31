@@ -142,6 +142,8 @@ class TramitacionTest extends DominioTest {
     avanzar("CIERRE");
 
     error(CodigoError.TRANSICION_NO_PERMITIDA, () -> avanzar("SOLICITUD"));
+    // Un expediente cerrado no admite ningún cambio
+    error(CodigoError.FASE_NO_EDITABLE, () -> guardar("CIERRE", Map.of()));
   }
 
   @Test
