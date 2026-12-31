@@ -80,6 +80,8 @@ PDF guardado → clasificación y extracción con salida estructurada → valida
 
 **3. Modelo:** `claude-opus-5-6` configurable por caso de uso. Las evals decidirán si Sonnet 5.6 o Haiku 5.5 bastan para la extracción. Opus 5.6 implica retención de datos de 30 días, otro motivo para usar solo datos sintéticos.
 
+**Gasto:** la API se paga con créditos de prepago, con un presupuesto definido y la recarga automática desactivada. `max_budget_usd` solo limita cada llamada; el tope total lo pone la cuenta.
+
 **4. Seguridad:** el contenido de los documentos se trata como datos; MCP de solo lectura; escrituras con aprobación; límite de tipo y tamaño de fichero; API key solo en variable de entorno de `ia-service`; sin contenido de documentos en los logs.
 
 ## Estructura del repositorio
