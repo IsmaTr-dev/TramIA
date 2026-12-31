@@ -99,3 +99,4 @@ Añadido respecto al plan:
 - `scripts/` comprueba los permisos de la base de datos y el `ping` del MCP.
 - La comprobación de salud de Java usa `bash`: la imagen JRE no trae `curl` ni `wget`.
 - El `mcp-server` declara los nombres de host que acepta, como protección contra DNS rebinding.
+- Swagger UI y el contrato OpenAPI (springdoc 3.3.1) en `expedientes-service`, adelantado del bloque 3. Sin autenticación hasta que exista el login.

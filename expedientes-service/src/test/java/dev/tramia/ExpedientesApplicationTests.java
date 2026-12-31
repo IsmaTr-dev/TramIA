@@ -47,16 +47,10 @@ class ExpedientesApplicationTests {
 
   @Test
   void laComprobacionDeSaludRespondeUp() throws IOException, InterruptedException {
-    var peticion =
-        HttpRequest.newBuilder(URI.create("http://localhost:" + puerto + "/actuator/health"))
-            .build();
+    var respuesta = pedir("/actuator/health");
 
-    try (var cliente = HttpClient.newHttpClient()) {
-      var respuesta = cliente.send(peticion, HttpResponse.BodyHandlers.ofString());
-
-      assertThat(respuesta.statusCode()).isEqualTo(200);
-      assertThat(respuesta.body()).contains("\"status\":\"UP\"");
-    }
+    assertThat(respuesta.statusCode()).isEqualTo(200);
+    assertThat(respuesta.body()).contains("\"status\":\"UP\"");
   }
 
   @Test
@@ -66,5 +60,23 @@ class ExpedientesApplicationTests {
             "select tablename from pg_tables where schemaname = 'expedientes'", String.class);
 
     assertThat(tablas).containsExactly("flyway_schema_history");
+  }
+
+  @Test
+  void publicaElContratoOpenApiYSwaggerUi() throws IOException, InterruptedException {
+    var contrato = pedir("/v3/api-docs");
+    var interfaz = pedir("/swagger-ui/index.html");
+
+    assertThat(contrato.statusCode()).isEqualTo(200);
+    assertThat(contrato.body()).contains("\"openapi\"", "TramIA");
+    assertThat(interfaz.statusCode()).isEqualTo(200);
+    assertThat(interfaz.body()).contains("Swagger UI");
+  }
+
+  private HttpResponse<String> pedir(String ruta) throws IOException, InterruptedException {
+    var peticion = HttpRequest.newBuilder(URI.create("http://localhost:" + puerto + ruta)).build();
+    try (var cliente = HttpClient.newHttpClient()) {
+      return cliente.send(peticion, HttpResponse.BodyHandlers.ofString());
+    }
   }
 }
