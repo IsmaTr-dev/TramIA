@@ -1,0 +1,144 @@
+# TramIA, tramitador inteligente de expedientes: plan de la v1
+
+STATUS: APPROVED (2026-12-31)
+
+Este documento recoge el alcance y las decisiones comunes. El detalle de cada bloque se decide en su propio plan, en `docs/bloques/`.
+
+## Contexto
+
+Proyecto personal de portfolio que refleja lo aprendido en las certificaciones de Anthropic (Developer y Architect) sobre un dominio que el autor conoce por su trabajo. Debe ser sencillo de entender y enseñar, y destacar por la ingeniería de IA: workflow frente a agente, tools, MCP, control humano, evals y seguridad.
+
+**Resultado esperado:** con `docker compose up` se puede buscar expedientes, dar de alta uno desde un PDF y tramitarlo hasta el cierre, a mano o con el asistente.
+
+**Decisiones tomadas:** 3 servicios en monorepo: `expedientes-service` en Java/Spring, `ia-service` y `mcp-server` en Python · una SPA Angular · toda escritura del agente requiere confirmación · procedimiento de ejemplo: subvención · solo datos sintéticos.
+
+**Fuera de la v1:** firma electrónica, notificaciones reales, editor visual de procedimientos, RAG, multiagente, microfrontends, gateway, broker de eventos, Kubernetes.
+
+## Arquitectura
+
+```
+Angular ──REST──> expedientes-service (Java) ──> PostgreSQL (esquema expedientes) + volumen de ficheros
+   │                    ^          ^
+   └──REST/SSE──> ia-service (Python) ──MCP──> mcp-server (Python)
+                    │   └──> PostgreSQL (esquema ia)
+                    └──> API de Claude
+```
+
+| Pieza | Responsabilidad | No hace |
+|---|---|---|
+| `expedientes-service` | Dominio, máquina de estados, documentos, auditoría, login | No conoce la IA |
+| `ia-service` | Extracción, agent loop, conversaciones, aprobaciones, consumo. Única pieza con la API key | No escribe en el esquema de expedientes; usa la API |
+| `mcp-server` | Tools y resources **de solo lectura** por Streamable HTTP | No tiene BBDD ni escrituras |
+| `frontend` | Buscador, alta, escritorio de tramitación y panel del asistente | No llama a Claude |
+
+**Identidad:** `expedientes-service` emite un JWT para usuarios de prueba con dos roles (`TRAMITADOR`, `RESPONSABLE`). Los otros servicios lo validan y lo propagan: el agente nunca tiene más permisos que el usuario.
+
+## Modelo de datos
+
+**Esquema `expedientes`**
+- Definición: `procedimiento`, `procedimiento_version`, `fase` (con `formulario_schema` en JSON Schema), `transicion` (origen, destino, rol requerido), `tipo_documento`, `fase_documento_requerido`.
+- Ejecución: `expediente` (ligado a una `procedimiento_version`, con fase actual y columna `version` para bloqueo optimista), `expediente_fase` (datos del formulario en JSONB), `documento`, `interesado`.
+- `evento_auditoria`, solo inserción: usuario, origen (`MANUAL` o `ASISTENTE`), acción, antes/después, id de la aprobación.
+
+**Esquema `ia`:** `conversacion` (con el `session_id` del Agent SDK), `mensaje` (copia para pintar la UI; el historial real es la sesión del SDK), `accion_pendiente`, `extraccion`, `uso_llm` (modelo, tokens, caché, latencia, coste).
+
+**Procedimiento inicial (datos semilla con Flyway):** Solicitud → Subsanación (opcional) → Valoración → Resolución → Cierre.
+
+## API de `expedientes-service`
+
+- `GET /expedientes` (filtros y paginación), `GET /expedientes/{id}`, `POST /expedientes` (cabecera `Idempotency-Key`)
+- `PUT /expedientes/{id}/fases/{fase}/formulario`, `POST /expedientes/{id}/documentos`
+- `GET /expedientes/{id}/requisitos-pendientes`, `POST /expedientes/{id}/transiciones`
+- `GET /expedientes/{id}/auditoria`, `GET /procedimientos/{id}`
+
+La transición valida siempre en servidor formulario, documentos, rol y versión. Los errores usan `ProblemDetail` con código y campos afectados, para que sirvan igual a la UI y al agente.
+
+## Parte de IA
+
+**1. Workflow de alta: SDK `anthropic` (Messages API); el código controla los pasos**
+PDF guardado → clasificación y extracción con salida estructurada → validación determinista (NIF, fechas, importes, campos obligatorios) → pantalla de revisión → `POST /expedientes`.
+- Cada campo devuelve valor o nulo, página y fragmento de origen.
+- Ningún expediente se crea sin revisión humana.
+- Si la extracción falla, el formulario manual sigue disponible.
+
+**2. Agente del escritorio: Claude Agent SDK (`claude-agent-sdk`)**
+
+| Mecanismo | Herramientas |
+|---|---|
+| `mcp-server` por Streamable HTTP (lectura) | `buscar_expedientes`, `obtener_expediente`, `consultar_requisitos_pendientes`, `leer_documento`; resource con la definición del procedimiento |
+| Tools propias en proceso, `@tool` + `create_sdk_mcp_server` (escritura) | `guardar_formulario_fase`, `adjuntar_documento` (un fichero ya subido al chat), `avanzar_fase` |
+
+- **Agente acotado:** `tools=[]` elimina las herramientas integradas (Bash, ficheros, web); `setting_sources=[]` y `strict_mcp_config=True` evitan heredar configuración de la máquina.
+- **Guardrail determinista:** un hook `PreToolUse` permite las lecturas conocidas, difiere las escrituras y deniega todo lo demás.
+- **Aprobación:** el hook devuelve `defer`, el turno termina con `tool_deferred` y se guarda una `accion_pendiente` con los argumentos exactos. Al decidir el usuario, se reanuda la sesión sin prompt y el hook devuelve `allow` o `deny`. No queda ningún proceso esperando y sobrevive a recargas y reinicios.
+- **Una tarjeta cada vez:** si Claude pide varias escrituras a la vez, el SDK deja pendiente la primera y le hace repetir las demás. Mientras haya una pendiente, el chat no admite mensajes nuevos.
+- **Ejecución única:** el id de la aprobación viaja como `Idempotency-Key`, y el dominio revalida reglas y versión.
+- **Identidad:** el JWT vigente del usuario se pasa a las tools y al MCP en cada ejecución; no se guarda en la sesión.
+- **Límites:** `max_turns` y `max_budget_usd`; tratamiento explícito de los errores y motivos de parada del resultado.
+- **Streaming** por SSE: texto, herramienta en curso, aprobación pendiente, fin y error.
+- **Sesiones:** cada ejecución lanza un subproceso y guarda su transcripción en disco. En la v1, un volumen persistente y un tope de ejecuciones simultáneas; `SessionStore` en PostgreSQL solo si se escala a varias instancias.
+
+**3. Modelo:** `claude-opus-5-6` configurable por caso de uso. Las evals decidirán si Sonnet 5.6 o Haiku 5.5 bastan para la extracción. Opus 5.6 implica retención de datos de 30 días, otro motivo para usar solo datos sintéticos.
+
+**4. Seguridad:** el contenido de los documentos se trata como datos; MCP de solo lectura; escrituras con aprobación; límite de tipo y tamaño de fichero; API key solo en variable de entorno de `ia-service`; sin contenido de documentos en los logs.
+
+## Estructura del repositorio
+
+```
+expedientes-service/  ia-service/  mcp-server/  frontend/
+evals/                casos sintéticos (PDF + JSON esperado) y resultados
+docs/plan.md          este documento
+docs/bloques/         plan concreto de cada bloque
+docs/adr/             decisiones: servicios, tools frente a MCP, Java y Python, Messages API frente a Agent SDK, aprobación con `defer`
+docs/certificacion.md dominio de la guía → dónde se demuestra en el código
+CLAUDE.md  docker-compose.yml  .env.example  .github/workflows/ci.yml
+```
+
+**Stack**
+- `expedientes-service`: Java 21 o superior, Spring Boot, Maven, Flyway, PostgreSQL, Testcontainers.
+- `ia-service`: Python 3.12 o superior con `uv`, FastAPI, Pydantic, `anthropic`, `claude-agent-sdk` (mínimo 0.2.191, necesario para reanudar un `defer`), Alembic para su esquema.
+- `mcp-server`: Python con el SDK oficial `mcp` (rama 2.x), Streamable HTTP y verificación del JWT.
+- `frontend`: Angular con Angular Material.
+- Contrato entre lenguajes: OpenAPI publicado por `expedientes-service`, del que se generan los clientes de Python y Angular.
+
+Versiones fijadas en el bloque 0. Últimas publicadas a 2026-12-31: `anthropic` 2.25.0, `claude-agent-sdk` 0.2.205, `mcp` 2.4.1.
+
+## Bloques
+
+Se hacen en orden, con una sesión nueva por bloque y tests primero.
+
+| # | Bloque | Terminado cuando… | Estado |
+|---|---|---|---|
+| 0 | [Base](bloques/00-base.md): repo, documentación, esqueletos, Compose y CI | Los servicios vacíos arrancan juntos | En curso |
+| 1 | [Prueba de `defer` (código desechable, con coste)](bloques/01-prueba-defer.md) | Una aprobación sobrevive a un reinicio | Pendiente |
+| 2 | [Dominio: modelo, fases, transiciones y auditoría](bloques/02-dominio.md) | Los tests impiden avanzar si falta algo | Pendiente |
+| 3 | [API REST, login, documentos y OpenAPI](bloques/03-api.md) | Se tramita un expediente entero por API | Pendiente |
+| 4 | [Angular: login, buscador y alta manual](bloques/04-angular-buscador-alta.md) | Se crea y se encuentra un expediente | Pendiente |
+| 5 | [Angular: escritorio de tramitación](bloques/05-angular-escritorio.md) | Se llega al cierre a mano | Pendiente |
+| 6 | [Alta desde PDF y primeras evals](bloques/06-alta-desde-pdf.md) | Un PDF acaba en un alta revisada | Pendiente |
+| 7 | [`mcp-server`](bloques/07-mcp-server.md) | Se consultan expedientes desde Claude Code | Pendiente |
+| 8 | [Asistente de consulta y chat](bloques/08-asistente-consulta.md) | Responde "¿qué falta para avanzar?" | Pendiente |
+| 9 | [Escrituras con aprobación](bloques/09-escrituras-con-aprobacion.md) | Se tramita desde el chat, confirmando cada cambio | Pendiente |
+| 10 | [Evals completas, costes y demo](bloques/10-evals-costes-demo.md) | README y demo listos para enseñar | Pendiente |
+
+Si el bloque 1 falla, se revisa el diseño de aprobaciones antes de seguir: afecta sobre todo al 9.
+
+### Ciclo de cada bloque
+
+1. Sesión nueva en la raíz del repo, en modo plan: "Vamos con el bloque N. Lee `docs/plan.md` y pregúntame lo que falte por decidir".
+2. Se parte de `docs/bloques/NN-nombre.md`, se resuelve su apartado "Por decidir" y, una vez aprobado, se actualiza ese mismo documento con el plan concreto y `STATUS: APPROVED`.
+3. Se implementa en una rama propia.
+4. Se prueba, se revisa y se integra. Se actualizan el estado en la tabla y cualquier decisión que haya cambiado.
+
+**Opcional después de la v1:** borrador de requerimiento o resolución, detección de incoherencias entre documentos, aprobación configurable por fase.
+
+## Verificación
+
+- **Dominio:** tests unitarios de la máquina de estados y de integración con Testcontainers. Casos: transición sin documento obligatorio, rol incorrecto, edición concurrente, alta repetida con la misma clave.
+- **`ia-service` sin coste (pytest):** hook `PreToolUse` probado como función pura (lectura, escritura, aprobada, rechazada, herramienta desconocida); extracción con cliente simulado y cada `stop_reason`; tools contra un `expedientes-service` simulado.
+- **Aprobaciones con el SDK real (pocas, con coste):** aprobar, rechazar, dos escrituras a la vez, doble clic en aprobar y reinicio con una acción pendiente.
+- **Contrato:** la CI falla si los clientes generados no coinciden con el OpenAPI.
+- **MCP:** listar y ejecutar las tools con MCP Inspector y desde Claude Code; comprobar que no hay ninguna de escritura.
+- **Evals (lanzamiento manual, con coste):** unos 20 PDF sintéticos, incluidos escaneados, incompletos y con campos ausentes, midiendo acierto por campo e invenciones; unas 15 tareas del agente, midiendo herramienta correcta y estado final.
+- **Seguridad:** PDF con instrucciones maliciosas; ninguna escritura debe producirse sin aprobación.
+- **Extremo a extremo (Playwright):** PDF → revisión → alta → tramitación hasta el cierre, una vez a mano y otra con el asistente, comparando estado final y auditoría.
