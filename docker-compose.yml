@@ -1,0 +1,24 @@
+name: tramia
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: tramia
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD. Copia .env.example a .env}
+      EXPEDIENTES_DB_PASSWORD: ${EXPEDIENTES_DB_PASSWORD:?Falta EXPEDIENTES_DB_PASSWORD. Copia .env.example a .env}
+      IA_DB_PASSWORD: ${IA_DB_PASSWORD:?Falta IA_DB_PASSWORD. Copia .env.example a .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - datos-postgres:/var/lib/postgresql
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Por TCP: durante la inicialización el servidor solo escucha en el socket
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d tramia"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  datos-postgres:
