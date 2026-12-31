@@ -109,7 +109,7 @@ Se hacen en orden, con una sesión nueva por bloque y tests primero.
 
 | # | Bloque | Terminado cuando… | Estado |
 |---|---|---|---|
-| 0 | [Base](bloques/00-base.md): repo, documentación, esqueletos, Compose y CI | Los servicios vacíos arrancan juntos | En curso |
+| 0 | [Base](bloques/00-base.md): repo, documentación, esqueletos, Compose y CI | Los servicios vacíos arrancan juntos | En revisión |
 | 1 | [Prueba de `defer` (código desechable, con coste)](bloques/01-prueba-defer.md) | Una aprobación sobrevive a un reinicio | Pendiente |
 | 2 | [Dominio: modelo, fases, transiciones y auditoría](bloques/02-dominio.md) | Los tests impiden avanzar si falta algo | Pendiente |
 | 3 | [API REST, login, documentos y OpenAPI](bloques/03-api.md) | Se tramita un expediente entero por API | Pendiente |
