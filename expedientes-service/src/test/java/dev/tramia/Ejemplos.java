@@ -1,9 +1,9 @@
 package dev.tramia;
 
-import dev.tramia.expediente.AltaExpediente;
-import dev.tramia.expediente.DatosInteresado;
-import dev.tramia.expediente.NuevoDocumento;
-import dev.tramia.expediente.Sexo;
+import dev.tramia.expediente.dto.AltaExpediente;
+import dev.tramia.expediente.dto.DatosInteresado;
+import dev.tramia.expediente.dto.NuevoDocumento;
+import dev.tramia.expediente.model.Sexo;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;

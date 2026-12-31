@@ -294,3 +294,4 @@ Concretado al implementarlo:
 - Una petición repetida a la vez que la primera la espera, con un bloqueo de PostgreSQL sobre la clave.
 - Una fase sin formulario, como Cierre, no admite guardado: un expediente cerrado no cambia.
 - La aplicación tampoco puede cambiar ni borrar la ficha de un documento.
+- Las operaciones se reparten en tres servicios: alta, edición y tramitación. Los paquetes se organizan por funcionalidad y por tipo, con sus límites comprobados con ArchUnit.

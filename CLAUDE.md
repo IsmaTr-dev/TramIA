@@ -57,6 +57,7 @@ uv run --project mcp-server python scripts/verificar-mcp.py
 ## Convenciones
 
 - Cada cambio empieza por su test.
+- En `expedientes-service`, paquetes por funcionalidad y, en los grandes, subcarpetas por tipo (`service`, `dto`, `model`, `repository`, `internal`). `ArquitecturaTest` vigila que no haya ciclos ni accesos a lo interno de `expediente` desde fuera.
 - Cada bloque se implementa en su propia rama, con su plan aprobado.
 - `main` solo cambia con una pull request revisada, nunca con push directo. Se integra con "Create a merge commit".
 - Secretos solo en variables de entorno. Sin contenido de documentos en los logs.
