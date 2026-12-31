@@ -1,0 +1,15 @@
+:host {
+  display: block;
+  max-width: 32rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+// El color acompaña al texto: el estado se entiende sin distinguirlo
+.disponible {
+  color: #1b6e20;
+}
+
+.no-disponible {
+  color: #b3261e;
+}

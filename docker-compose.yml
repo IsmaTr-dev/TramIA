@@ -20,5 +20,48 @@ services:
       timeout: 3s
       retries: 20
 
+  ia-service:
+    build: ./ia-service
+    environment:
+      DB_HOST: postgres
+      IA_DB_PASSWORD: ${IA_DB_PASSWORD:?Falta IA_DB_PASSWORD. Copia .env.example a .env}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - sesiones-agente:/home/app/.claude
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mcp-server:
+    build: ./mcp-server
+    ports:
+      - "127.0.0.1:8001:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:4200:80"
+    depends_on:
+      ia-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
 volumes:
   datos-postgres:
+  sesiones-agente:
