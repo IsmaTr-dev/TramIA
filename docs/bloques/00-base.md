@@ -74,16 +74,9 @@ Modelo de datos, login, generación de clientes desde OpenAPI (bloque 3) y cualq
 
 ## Requisitos previos
 
-Estado comprobado el 2026-12-31.
-
-| Requisito | Estado |
-|---|---|
-| Acceso a Docker | **Pendiente.** El usuario no está en el grupo `docker` y Docker Desktop no está arrancado |
-| JDK 25 | **Pendiente.** No hay ningún JDK instalado |
-| Node 24 | Instalado (24.18.0); el activo es 23.11.1 |
-| Docker, Compose, npm, Python 3.14 y `uv` | Instalados |
-
-Maven no hace falta: se usa el wrapper.
+- Docker: se usa Docker Desktop, que no requiere `sudo`. Solo monta carpetas compartidas con su máquina virtual: un clon bajo `/tmp` falla con `mounts denied`.
+- JDK 25, Node 24, Python 3.14 y `uv` para desarrollar. Para arrancar basta Docker.
+- Maven solo hizo falta una vez, para generar el wrapper.
 
 ## Criterios de aceptación
 
@@ -95,3 +88,15 @@ Maven no hace falta: se usa el wrapper.
 - Ningún secreto real en el repositorio.
 
 La CI queda escrita pero no se podrá comprobar hasta que haya un remoto en GitHub.
+
+## Resultado (2026-12-31)
+
+Los criterios se han comprobado desde un clon limpio, con las imágenes construidas sin caché y los volúmenes vacíos. Los tests (13) y el lint de cada servicio pasan en local. La CI no se ha ejecutado.
+
+Añadido respecto al plan:
+
+- `db/init/` crea los esquemas y usuarios; lo comparten Compose y los tests de Java.
+- `scripts/` comprueba los permisos de la base de datos y el `ping` del MCP.
+- La comprobación de salud de Java usa `bash`: la imagen JRE no trae `curl` ni `wget`.
+- El `mcp-server` declara los nombres de host que acepta, como protección contra DNS rebinding.
+- Swagger UI y el contrato OpenAPI (springdoc 3.3.1) en `expedientes-service`, adelantado del bloque 3. Sin autenticación hasta que exista el login.

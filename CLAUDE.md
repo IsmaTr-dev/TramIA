@@ -1,0 +1,62 @@
+# TramIA
+
+Tramitador de expedientes (procedimiento de ejemplo: subvención) con asistente de IA. Proyecto de portfolio, solo datos sintéticos. Alcance y decisiones: [docs/plan.md](docs/plan.md). Plan de cada bloque: `docs/bloques/`.
+
+## Idioma
+
+- Conversación, documentación y commits en español, con Conventional Commits (`feat:`, `fix:`).
+- En el código, el dominio en español (`Expediente`, `Fase`) y los términos técnicos en inglés (`Repository`, `Controller`).
+
+## Límites entre servicios
+
+| Servicio | Hace | No hace |
+|---|---|---|
+| `expedientes-service` (Java) | Dominio, máquina de estados, documentos, auditoría, login | No conoce la IA |
+| `ia-service` (Python) | Extracción, agente, conversaciones, aprobaciones, consumo. Única pieza con la API key | No escribe en el esquema `expedientes`; usa la API |
+| `mcp-server` (Python) | Tools y resources de solo lectura | Sin base de datos ni escrituras |
+| `frontend` (Angular) | Interfaz | No llama a Claude |
+
+## Comandos
+
+Todo el sistema (requiere `.env`, ver `.env.example`):
+
+```bash
+docker compose up --build
+```
+
+`expedientes-service`, desde su carpeta (tests con Testcontainers: necesitan Docker):
+
+```bash
+./mvnw verify
+./mvnw spotless:apply
+```
+
+`ia-service` y `mcp-server`, desde su carpeta:
+
+```bash
+uv run pytest
+uv run ruff check .
+uv run ruff format --check .
+```
+
+`frontend`, desde su carpeta, con Node 24 (`nvm use`):
+
+```bash
+npm test
+npm run lint
+npm start
+```
+
+Comprobaciones con Compose en marcha, desde la raíz:
+
+```bash
+./scripts/verificar-permisos.sh
+uv run --project mcp-server python scripts/verificar-mcp.py
+```
+
+## Convenciones
+
+- Cada cambio empieza por su test.
+- Cada bloque se implementa en su propia rama, con su plan aprobado.
+- `main` solo cambia con una pull request revisada, nunca con push directo. Se integra con "Create a merge commit".
+- Secretos solo en variables de entorno. Sin contenido de documentos en los logs.
