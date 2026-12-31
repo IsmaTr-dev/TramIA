@@ -6,8 +6,10 @@ spring:
     username: ${DB_USER:expedientes}
     password: ${EXPEDIENTES_DB_PASSWORD}
   flyway:
-    # El esquema y su dueño los crea db/init; este usuario no puede crear esquemas
+    # El esquema y su dueño los crea db/init. Migra el dueño; la aplicación usa otro usuario
     default-schema: expedientes
+    user: ${DB_ADMIN_USER:expedientes_admin}
+    password: ${EXPEDIENTES_ADMIN_DB_PASSWORD}
 
 server:
   port: 8080

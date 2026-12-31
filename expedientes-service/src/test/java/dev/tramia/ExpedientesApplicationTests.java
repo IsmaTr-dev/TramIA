@@ -9,37 +9,10 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
-import org.testcontainers.utility.MountableFile;
 
-@Testcontainers
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-class ExpedientesApplicationTests {
-
-  // El mismo script de inicialización que usa Compose: los tests ven los permisos reales
-  @Container
-  static final PostgreSQLContainer postgres =
-      new PostgreSQLContainer("postgres:18")
-          .withDatabaseName("tramia")
-          .withEnv("EXPEDIENTES_DB_PASSWORD", "test-expedientes")
-          .withEnv("IA_DB_PASSWORD", "test-ia")
-          .withCopyFileToContainer(
-              MountableFile.forHostPath("../db/init/01-esquemas.sh", 0755),
-              "/docker-entrypoint-initdb.d/01-esquemas.sh");
-
-  @DynamicPropertySource
-  static void baseDeDatos(DynamicPropertyRegistry registry) {
-    registry.add("spring.datasource.url", postgres::getJdbcUrl);
-    registry.add("spring.datasource.username", () -> "expedientes");
-    registry.add("spring.datasource.password", () -> "test-expedientes");
-  }
+class ExpedientesApplicationTests extends IntegracionTest {
 
   @LocalServerPort int puerto;
 
