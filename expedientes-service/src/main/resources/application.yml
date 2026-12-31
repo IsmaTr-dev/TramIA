@@ -5,6 +5,11 @@ spring:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:tramia}
     username: ${DB_USER:expedientes}
     password: ${EXPEDIENTES_DB_PASSWORD}
+  jpa:
+    # El esquema lo gestiona Flyway, y las consultas se cierran con la transacción
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
   flyway:
     # El esquema y su dueño los crea db/init. Migra el dueño; la aplicación usa otro usuario
     default-schema: expedientes
