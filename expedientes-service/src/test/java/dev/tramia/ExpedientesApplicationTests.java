@@ -32,7 +32,7 @@ class ExpedientesApplicationTests extends IntegracionTest {
         jdbc.queryForList(
             "select tablename from pg_tables where schemaname = 'expedientes'", String.class);
 
-    assertThat(tablas).containsExactly("flyway_schema_history");
+    assertThat(tablas).contains("flyway_schema_history", "procedimiento", "provincia");
   }
 
   @Test

@@ -1,6 +1,8 @@
 package dev.tramia;
 
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -24,6 +26,12 @@ public abstract class IntegracionTest {
   static {
     // Se arranca una vez y lo detiene Testcontainers al terminar la JVM
     POSTGRES.start();
+  }
+
+  /** Conexión del dueño del esquema, para preparar datos que la aplicación no puede escribir. */
+  protected static JdbcTemplate comoDueno() {
+    return new JdbcTemplate(
+        new DriverManagerDataSource(POSTGRES.getJdbcUrl(), "expedientes_admin", "test-admin"));
   }
 
   @DynamicPropertySource
