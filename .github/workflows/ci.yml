@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 jobs:
-  expedientes-service:
-    runs-on: ubuntu-latest
+  backend-java-job:
+    runs-on: ubuntu-26.04
     defaults:
       run:
         working-directory: expedientes-service
@@ -25,8 +25,8 @@ jobs:
       # verify compila, ejecuta los tests y comprueba el formato
       - run: ./mvnw -B verify
 
-  python:
-    runs-on: ubuntu-latest
+  backend-python-job:
+    runs-on: ubuntu-26.04
     strategy:
       matrix:
         servicio: [ia-service, mcp-server]
@@ -41,8 +41,8 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run pytest
 
-  frontend:
-    runs-on: ubuntu-latest
+  frontend-angular-job:
+    runs-on: ubuntu-26.04
     defaults:
       run:
         working-directory: frontend
