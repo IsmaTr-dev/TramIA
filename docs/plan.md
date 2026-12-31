@@ -70,9 +70,9 @@ PDF guardado → clasificación y extracción con salida estructurada → valida
 
 - **Agente acotado:** `tools=[]` elimina las herramientas integradas (Bash, ficheros, web); `setting_sources=[]` y `strict_mcp_config=True` evitan heredar configuración de la máquina.
 - **Guardrail determinista:** un hook `PreToolUse` permite las lecturas conocidas, difiere las escrituras y deniega todo lo demás.
-- **Aprobación:** el hook devuelve `defer`, el turno termina con `tool_deferred` y se guarda una `accion_pendiente` con los argumentos exactos. Al decidir el usuario, se reanuda la sesión sin prompt y el hook devuelve `allow` o `deny`. No queda ningún proceso esperando y sobrevive a recargas y reinicios.
+- **Aprobación:** el hook devuelve `defer`, el turno termina con `tool_deferred` y se guarda una `accion_pendiente` con los argumentos exactos. Al decidir el usuario, se reanuda la sesión sin prompt y el hook devuelve `allow` o `deny`. No queda ningún proceso esperando y sobrevive a recargas y reinicios. Comprobado en el bloque 1 ([ADR 0005](adr/0005-aprobacion-con-defer.md)).
 - **Una tarjeta cada vez:** si Claude pide varias escrituras a la vez, el SDK deja pendiente la primera y le hace repetir las demás. Mientras haya una pendiente, el chat no admite mensajes nuevos.
-- **Ejecución única:** el id de la aprobación viaja como `Idempotency-Key`, y el dominio revalida reglas y versión.
+- **Ejecución única:** `defer` no la garantiza. Cada acción pendiente se reanuda una sola vez, el id de la aprobación viaja como `Idempotency-Key` y el dominio revalida reglas y versión.
 - **Identidad:** el JWT vigente del usuario se pasa a las tools y al MCP en cada ejecución; no se guarda en la sesión.
 - **Límites:** `max_turns` y `max_budget_usd`; tratamiento explícito de los errores y motivos de parada del resultado.
 - **Streaming** por SSE: texto, herramienta en curso, aprobación pendiente, fin y error.
@@ -96,7 +96,7 @@ CLAUDE.md  docker-compose.yml  .env.example  .github/workflows/ci.yml
 
 **Stack**
 - `expedientes-service`: Java 21 o superior, Spring Boot, Maven, Flyway, PostgreSQL, Testcontainers.
-- `ia-service`: Python 3.12 o superior con `uv`, FastAPI, Pydantic, `anthropic`, `claude-agent-sdk` (mínimo 0.2.191, necesario para reanudar un `defer`), Alembic para su esquema.
+- `ia-service`: Python 3.12 o superior con `uv`, FastAPI, Pydantic, `anthropic`, `claude-agent-sdk` (mínimo 0.2.205, la versión con la que se probó `defer`), Alembic para su esquema.
 - `mcp-server`: Python con el SDK oficial `mcp` (rama 2.x), Streamable HTTP y verificación del JWT.
 - `frontend`: Angular con Angular Material.
 - Contrato entre lenguajes: OpenAPI publicado por `expedientes-service`, del que se generan los clientes de Python y Angular.
@@ -110,7 +110,7 @@ Se hacen en orden, con una sesión nueva por bloque y tests primero.
 | # | Bloque | Terminado cuando… | Estado |
 |---|---|---|---|
 | 0 | [Base](bloques/00-base.md): repo, documentación, esqueletos, Compose y CI | Los servicios vacíos arrancan juntos | Hecho |
-| 1 | [Prueba de `defer` (código desechable, con coste)](bloques/01-prueba-defer.md) | Una aprobación sobrevive a un reinicio | Pendiente |
+| 1 | [Prueba de `defer` (código desechable, con coste)](bloques/01-prueba-defer.md) | Una aprobación sobrevive a un reinicio | Hecho |
 | 2 | [Dominio: modelo, fases, transiciones y auditoría](bloques/02-dominio.md) | Los tests impiden avanzar si falta algo | Pendiente |
 | 3 | [API REST, login, documentos y OpenAPI](bloques/03-api.md) | Se tramita un expediente entero por API | Pendiente |
 | 4 | [Angular: login, buscador y alta manual](bloques/04-angular-buscador-alta.md) | Se crea y se encuentra un expediente | Pendiente |
