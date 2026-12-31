@@ -14,6 +14,7 @@ import dev.tramia.procedimiento.Provincia;
 import dev.tramia.procedimiento.ProvinciaRepository;
 import dev.tramia.procedimiento.TipoDocumento;
 import dev.tramia.procedimiento.TipoDocumentoRepository;
+import dev.tramia.procedimiento.Transicion;
 import dev.tramia.procedimiento.TransicionRepository;
 import dev.tramia.validacion.ReglasImportes;
 import dev.tramia.validacion.ValidadorFormulario;
@@ -199,6 +200,66 @@ public class ExpedienteService {
         });
   }
 
+  /** Lo que falta para cada transición que sale de la fase actual. */
+  @Transactional(readOnly = true)
+  public List<RequisitosTransicion> requisitosPendientes(UUID expedienteId) {
+    var expediente =
+        expedientes.findById(expedienteId).orElseThrow(() -> noEncontrado(expedienteId));
+    var actual = faseActual(expediente);
+    return transiciones.findByFaseOrigenId(actual.getId()).stream()
+        .map(transicion -> {
+          var pendientes = pendientes(expediente, actual, transicion);
+          return new RequisitosTransicion(
+              fases.findById(transicion.getFaseDestinoId()).orElseThrow().getCodigo(),
+              pendientes.campos(),
+              pendientes.documentos());
+        })
+        .toList();
+  }
+
+  /** Pasa a la fase indicada si hay transición y no falta nada de lo que exige. */
+  @Transactional
+  public ResultadoOperacion avanzar(
+      UUID expedienteId, String faseDestino, int versionEsperada, Actor actor, String clave) {
+    return escribir(
+        actor,
+        clave,
+        "AVANZAR",
+        Arrays.asList(expedienteId, faseDestino, versionEsperada),
+        () -> {
+          var expediente = tomar(expedienteId, versionEsperada, actor);
+          var actual = faseActual(expediente);
+          var salida =
+              transiciones.findByFaseOrigenId(actual.getId()).stream()
+                  .filter(t ->
+                      fases
+                          .findById(t.getFaseDestinoId())
+                          .orElseThrow()
+                          .getCodigo()
+                          .equals(faseDestino))
+                  .findFirst()
+                  .orElseThrow(() ->
+                      new ErrorDominio(
+                          CodigoError.TRANSICION_NO_PERMITIDA,
+                          "No se puede pasar de " + actual.getCodigo() + " a " + faseDestino));
+          exigirNada(pendientes(expediente, actual, salida));
+
+          var destino = fases.findById(salida.getFaseDestinoId()).orElseThrow();
+          var ahora = reloj.instant();
+          datosDe(expediente, actual).cerrar(actor.usuario(), ahora);
+          fasesDeExpediente.save(
+              new ExpedienteFase(expedienteId, destino.getId(), Map.of(), ahora));
+          expediente.cambiarDeFase(destino.getId());
+          auditoria.registrar(
+              expedienteId,
+              actor,
+              AccionAuditoria.FASE_AVANZADA,
+              Map.of("fase", actual.getCodigo()),
+              Map.of("fase", destino.getCodigo()));
+          return resultado(expediente, destino, null);
+        });
+  }
+
   private ResultadoOperacion darDeAlta(AltaExpediente alta, Actor actor) {
     var version =
         versiones
@@ -310,6 +371,16 @@ public class ExpedienteService {
         fase.getCodigo(),
         expediente.getVersion(),
         documentoId);
+  }
+
+  private Requisitos.Pendientes pendientes(
+      Expediente expediente, Fase fase, Transicion transicion) {
+    var fila = datosDe(expediente, fase);
+    var aportados =
+        documentos.findByExpedienteFaseId(fila.getId()).stream()
+            .map(Documento::getTipoDocumentoId)
+            .collect(Collectors.toSet());
+    return requisitos.de(fase, transicion, fila.getDatos(), aportados);
   }
 
   private void validar(DatosInteresado datos) {

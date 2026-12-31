@@ -6,6 +6,7 @@ import dev.tramia.procedimiento.TipoDocumento;
 import dev.tramia.procedimiento.TipoDocumentoRepository;
 import dev.tramia.procedimiento.Transicion;
 import dev.tramia.validacion.ValidadorFormulario;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -36,10 +37,12 @@ class Requisitos {
 
   Pendientes de(
       Fase origen, Transicion transicion, Map<String, Object> datos, Set<UUID> tiposAportados) {
-    List<Fallo> campos =
-        transicion.isExigeFormulario() && origen.getFormularioSchema() != null
-            ? validador.validar(origen.getFormularioSchema(), datos).faltan()
-            : List.of();
+    var campos = new ArrayList<Fallo>();
+    if (transicion.isExigeFormulario() && origen.getFormularioSchema() != null) {
+      var formulario = validador.validar(origen.getFormularioSchema(), datos);
+      campos.addAll(formulario.faltan());
+      campos.addAll(formulario.erroneos());
+    }
     var sinAportar =
         transicion.getDocumentosRequeridos().stream()
             .filter(tipo -> !tiposAportados.contains(tipo))
