@@ -41,6 +41,6 @@ abstract class DominioTest extends IntegracionTest {
 
   int ultimoNumero() {
     return jdbc.queryForObject(
-        "select coalesce(max(ultimo), 0) from contador_expediente", Integer.class);
+        "select coalesce(sum(ultimo), 0) from contador_expediente", Integer.class);
   }
 }

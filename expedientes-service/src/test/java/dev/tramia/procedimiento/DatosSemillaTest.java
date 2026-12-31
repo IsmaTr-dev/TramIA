@@ -37,15 +37,15 @@ class DatosSemillaTest extends IntegracionTest {
   void cadaTransicionExigeElFormularioYSuDocumento() {
     var transiciones =
         jdbc.queryForList(
-            """
-            select o.codigo || '>' || d.codigo || ':' || t.exige_formulario || ':' || td.codigo
-            from transicion t
-            join fase o on o.id = t.fase_origen_id
-            join fase d on d.id = t.fase_destino_id
-            join transicion_documento_requerido r on r.transicion_id = t.id
-            join tipo_documento td on td.id = r.tipo_documento_id
-            order by o.orden
-            """,
+            "select f.codigo || '>' || d.codigo || ':' || t.exige_formulario || ':' || td.codigo "
+                + VERSION_1
+                + """
+                join transicion t on t.fase_origen_id = f.id
+                join fase d on d.id = t.fase_destino_id
+                join transicion_documento_requerido r on r.transicion_id = t.id
+                join tipo_documento td on td.id = r.tipo_documento_id
+                order by f.orden
+                """,
             String.class);
 
     assertThat(transiciones)
