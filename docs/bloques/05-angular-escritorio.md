@@ -11,7 +11,7 @@ Tramitar un expediente a mano desde la solicitud hasta el cierre. Al terminar, l
 1. Cabecera con los datos del expediente y su recorrido de fases.
 2. Fase actual: formulario dinámico, documentos requeridos y subida de ficheros.
 3. Panel "Qué falta para avanzar", alimentado por `requisitos-pendientes`.
-4. Botones de transición según el rol, con confirmación.
+4. Botón para avanzar de fase, con confirmación.
 5. Consulta de fases anteriores en solo lectura e historial de auditoría.
 6. Hueco lateral reservado para el asistente (bloque 8).
 
@@ -30,11 +30,10 @@ Chat, tarjetas de aprobación y extracción de datos.
 - Disposición de la pantalla (fases, formulario, documentos y futuro chat). Conviene ver un boceto antes de programar.
 - Guardado manual o automático de borradores.
 - Vista previa de PDF dentro de la aplicación o solo descarga.
-- Qué ve un `TRAMITADOR` cuando la transición exige `RESPONSABLE`.
 
 ## Criterios de aceptación
 
-- Playwright lleva un expediente del alta al cierre, con y sin subsanación, usando los dos roles.
+- Playwright lleva un expediente del alta al cierre, con resolución concedida y denegada.
 - El botón de avanzar explica por qué está deshabilitado.
 - Una edición concurrente muestra un aviso y no sobrescribe datos.
 - El historial refleja cada paso con su autor.
