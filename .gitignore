@@ -1,0 +1,27 @@
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+
+# Java
+target/
+*.class
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Editores y sistema
+.idea/
+.vscode/
+*.log
+.DS_Store

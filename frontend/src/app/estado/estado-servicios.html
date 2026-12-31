@@ -1,0 +1,17 @@
+<mat-card appearance="outlined">
+  <mat-card-header>
+    <mat-card-title>Estado de los servicios</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <mat-list aria-live="polite">
+      @for (servicio of servicios; track servicio.nombre) {
+        <mat-list-item [attr.data-servicio]="servicio.nombre">
+          <span matListItemTitle>{{ servicio.nombre }}</span>
+          <span matListItemLine [class]="servicio.estado()">
+            {{ etiquetas[servicio.estado()] }}
+          </span>
+        </mat-list-item>
+      }
+    </mat-list>
+  </mat-card-content>
+</mat-card>
