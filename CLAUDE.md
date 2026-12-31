@@ -24,6 +24,13 @@ Todo el sistema (requiere `.env`, ver `.env.example`):
 docker compose up --build
 ```
 
+`expedientes-service`, desde su carpeta (tests con Testcontainers: necesitan Docker):
+
+```bash
+./mvnw verify
+./mvnw spotless:apply
+```
+
 `ia-service` y `mcp-server`, desde su carpeta:
 
 ```bash
@@ -38,6 +45,13 @@ uv run ruff format --check .
 npm test
 npm run lint
 npm start
+```
+
+Comprobaciones con Compose en marcha, desde la raíz:
+
+```bash
+./scripts/verificar-permisos.sh
+uv run --project mcp-server python scripts/verificar-mcp.py
 ```
 
 ## Convenciones

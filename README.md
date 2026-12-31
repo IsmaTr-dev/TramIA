@@ -14,8 +14,10 @@ cp .env.example .env
 docker compose up --build
 ```
 
-La aplicación queda en <http://localhost:4200>.
+La aplicación queda en <http://localhost:4200> y muestra el estado de los servicios. Solo hace falta Docker.
+
+Para desarrollar y ejecutar los tests: JDK 25, Node 24, Python 3.14 con `uv`. Los comandos están en [CLAUDE.md](CLAUDE.md).
 
 ## Estado
 
-En construcción: bloque 0 (base del repositorio).
+Bloque 0 (base del repositorio): servicios vacíos que arrancan juntos. Todavía no hay lógica de negocio.

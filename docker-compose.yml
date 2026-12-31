@@ -20,6 +20,29 @@ services:
       timeout: 3s
       retries: 20
 
+  expedientes-service:
+    build: ./expedientes-service
+    environment:
+      DB_HOST: postgres
+      EXPEDIENTES_DB_PASSWORD: ${EXPEDIENTES_DB_PASSWORD:?Falta EXPEDIENTES_DB_PASSWORD. Copia .env.example a .env}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - documentos:/data/documentos
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      # La imagen JRE no trae curl ni wget: se pide por el socket de bash
+      test:
+        - CMD
+        - bash
+        - -c
+        - exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health HTTP/1.0\r\n\r\n' >&3 && grep -q '"status":"UP"' <&3
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
   ia-service:
     build: ./ia-service
     environment:
@@ -54,6 +77,8 @@ services:
     ports:
       - "127.0.0.1:4200:80"
     depends_on:
+      expedientes-service:
+        condition: service_healthy
       ia-service:
         condition: service_healthy
     healthcheck:
@@ -64,4 +89,5 @@ services:
 
 volumes:
   datos-postgres:
+  documentos:
   sesiones-agente:
