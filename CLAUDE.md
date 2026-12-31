@@ -58,4 +58,5 @@ uv run --project mcp-server python scripts/verificar-mcp.py
 
 - Cada cambio empieza por su test.
 - Cada bloque se implementa en su propia rama, con su plan aprobado.
+- `main` solo cambia con una pull request revisada, nunca con push directo. Se integra con "Create a merge commit".
 - Secretos solo en variables de entorno. Sin contenido de documentos en los logs.

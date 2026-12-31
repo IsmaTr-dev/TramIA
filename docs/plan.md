@@ -128,7 +128,7 @@ Si el bloque 1 falla, se revisa el diseño de aprobaciones antes de seguir: afec
 1. Sesión nueva en la raíz del repo, en modo plan: "Vamos con el bloque N. Lee `docs/plan.md` y pregúntame lo que falte por decidir".
 2. Se parte de `docs/bloques/NN-nombre.md`, se resuelve su apartado "Por decidir" y, una vez aprobado, se actualiza ese mismo documento con el plan concreto y `STATUS: APPROVED`.
 3. Se implementa en una rama propia.
-4. Se prueba, se revisa y se integra. Se actualizan el estado en la tabla y cualquier decisión que haya cambiado.
+4. Se prueba y se integra en `main` con una pull request revisada. Se actualizan el estado en la tabla y cualquier decisión que haya cambiado.
 
 **Opcional después de la v1:** borrador de requerimiento o resolución, detección de incoherencias entre documentos, aprobación configurable por fase.
 
