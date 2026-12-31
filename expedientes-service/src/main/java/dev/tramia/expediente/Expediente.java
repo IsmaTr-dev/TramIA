@@ -54,6 +54,10 @@ public class Expediente {
     return numero;
   }
 
+  public UUID getProcedimientoVersionId() {
+    return procedimientoVersionId;
+  }
+
   public UUID getFaseActualId() {
     return faseActualId;
   }

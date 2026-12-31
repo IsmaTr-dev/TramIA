@@ -20,9 +20,12 @@ import dev.tramia.validacion.ValidadorFormulario;
 import dev.tramia.validacion.ValidadorInteresado;
 import java.time.Clock;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
@@ -34,6 +37,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Service
 public class ExpedienteService {
 
+  private static final String RESOLUCION = "RESOLUCION";
   private static final Pattern SHA_256 = Pattern.compile("[0-9a-f]{64}");
 
   private final ExpedienteRepository expedientes;
@@ -91,14 +95,108 @@ public class ExpedienteService {
   /** Crea el expediente en la fase inicial. Exige lo mismo que la transición que sale de ella. */
   @Transactional
   public ResultadoOperacion crear(AltaExpediente alta, Actor actor, String clave) {
-    return idempotencia.ejecutar(
+    return escribir(actor, clave, "ALTA", alta, () -> darDeAlta(alta, actor));
+  }
+
+  /** Guarda el formulario de la fase actual, aunque esté incompleto. */
+  @Transactional
+  public ResultadoOperacion guardarFormulario(
+      UUID expedienteId,
+      String fase,
+      int versionEsperada,
+      Map<String, Object> datos,
+      Actor actor,
+      String clave) {
+    return escribir(
         actor,
         clave,
-        "ALTA",
-        alta,
-        ResultadoOperacion.class,
-        ResultadoOperacion::expedienteId,
-        () -> darDeAlta(alta, actor));
+        "GUARDAR_FORMULARIO",
+        Arrays.asList(expedienteId, fase, versionEsperada, datos),
+        () -> {
+          var expediente = tomar(expedienteId, versionEsperada, actor);
+          var actual = faseActual(expediente);
+          if (!actual.getCodigo().equals(fase)) {
+            throw new ErrorDominio(
+                CodigoError.FASE_NO_EDITABLE,
+                "Solo se puede editar la fase actual, " + actual.getCodigo());
+          }
+          var limpios = Formularios.sinVacios(datos);
+          var inicial = faseInicial(expediente);
+          var solicitud =
+              actual.getId().equals(inicial.getId())
+                  ? limpios
+                  : datosDe(expediente, inicial).getDatos();
+          validarValores(
+              actual,
+              limpios,
+              solicitud,
+              RESOLUCION.equals(actual.getCodigo()) ? limpios : Map.of());
+
+          var fila = datosDe(expediente, actual);
+          var antes = new LinkedHashMap<>(fila.getDatos());
+          fila.guardar(limpios);
+          auditoria.registrarCambios(
+              expedienteId, actor, AccionAuditoria.FORMULARIO_GUARDADO, antes, limpios);
+          return resultado(expediente, actual, null);
+        });
+  }
+
+  /** Corrige los datos del interesado, mientras el expediente está en la fase inicial. */
+  @Transactional
+  public ResultadoOperacion corregirInteresado(
+      UUID expedienteId, int versionEsperada, DatosInteresado datos, Actor actor, String clave) {
+    return escribir(
+        actor,
+        clave,
+        "CORREGIR_INTERESADO",
+        Arrays.asList(expedienteId, versionEsperada, datos),
+        () -> {
+          var expediente = tomar(expedienteId, versionEsperada, actor);
+          var actual = faseActual(expediente);
+          if (!actual.getId().equals(faseInicial(expediente).getId())) {
+            throw new ErrorDominio(
+                CodigoError.FASE_NO_EDITABLE,
+                "El interesado solo se puede corregir en la fase inicial");
+          }
+          validar(datos);
+          var interesado = interesados.findByExpedienteId(expedienteId).orElseThrow();
+          var antes = comoMapa(interesado.datos());
+          interesado.cambiar(datos);
+          auditoria.registrarCambios(
+              expedienteId,
+              actor,
+              AccionAuditoria.INTERESADO_CORREGIDO,
+              antes,
+              comoMapa(interesado.datos()));
+          return resultado(expediente, actual, null);
+        });
+  }
+
+  /** Registra en la fase actual un documento ya almacenado. */
+  @Transactional
+  public ResultadoOperacion registrarDocumento(
+      UUID expedienteId, int versionEsperada, NuevoDocumento documento, Actor actor, String clave) {
+    return escribir(
+        actor,
+        clave,
+        "REGISTRAR_DOCUMENTO",
+        Arrays.asList(expedienteId, versionEsperada, documento),
+        () -> {
+          var expediente = tomar(expedienteId, versionEsperada, actor);
+          var actual = faseActual(expediente);
+          var tipo = tipoPermitido(actual, documento);
+          var guardado =
+              documentos.save(
+                  new Documento(
+                      datosDe(expediente, actual).getId(),
+                      tipo.getId(),
+                      documento,
+                      actor.usuario(),
+                      reloj.instant()));
+          auditoria.registrar(
+              expedienteId, actor, AccionAuditoria.DOCUMENTO_REGISTRADO, null, ficha(documento));
+          return resultado(expediente, actual, guardado.getId());
+        });
   }
 
   private ResultadoOperacion darDeAlta(AltaExpediente alta, Actor actor) {
@@ -152,6 +250,66 @@ public class ExpedienteService {
 
     return new ResultadoOperacion(
         expediente.getId(), numero, inicial.getCodigo(), expediente.getVersion(), null);
+  }
+
+  private ResultadoOperacion escribir(
+      Actor actor,
+      String clave,
+      String operacion,
+      Object contenido,
+      Supplier<ResultadoOperacion> accion) {
+    return idempotencia.ejecutar(
+        actor,
+        clave,
+        operacion,
+        contenido,
+        ResultadoOperacion.class,
+        ResultadoOperacion::expedienteId,
+        accion);
+  }
+
+  private Expediente tomar(UUID expedienteId, int versionEsperada, Actor actor) {
+    var tomadas =
+        expedientes.tomarVersion(expedienteId, versionEsperada, actor.usuario(), reloj.instant());
+    if (tomadas == 0) {
+      throw expedientes.existsById(expedienteId)
+          ? new ErrorDominio(
+              CodigoError.CONFLICTO_VERSION,
+              "El expediente ha cambiado desde la versión "
+                  + versionEsperada
+                  + ": hay que volver a cargarlo")
+          : noEncontrado(expedienteId);
+    }
+    return expedientes.findById(expedienteId).orElseThrow();
+  }
+
+  private static ErrorDominio noEncontrado(UUID expedienteId) {
+    return new ErrorDominio(CodigoError.NO_ENCONTRADO, "No existe el expediente " + expedienteId);
+  }
+
+  private Fase faseActual(Expediente expediente) {
+    return fases.findById(expediente.getFaseActualId()).orElseThrow();
+  }
+
+  private Fase faseInicial(Expediente expediente) {
+    return fases
+        .findFirstByProcedimientoVersionIdOrderByOrden(expediente.getProcedimientoVersionId())
+        .orElseThrow();
+  }
+
+  private ExpedienteFase datosDe(Expediente expediente, Fase fase) {
+    return fasesDeExpediente
+        .findByExpedienteIdAndFaseId(expediente.getId(), fase.getId())
+        .orElseThrow();
+  }
+
+  private static ResultadoOperacion resultado(Expediente expediente, Fase fase, UUID documentoId) {
+    return new ResultadoOperacion(
+        expediente.getId(),
+        expediente.getNumero(),
+        fase.getCodigo(),
+        expediente.getVersion(),
+        documentoId);
   }
 
   private void validar(DatosInteresado datos) {
