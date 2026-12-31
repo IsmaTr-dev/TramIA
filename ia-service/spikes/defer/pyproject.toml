@@ -1,0 +1,15 @@
+[project]
+name = "spike-defer"
+version = "0.0.0"
+description = "Prueba desechable de defer (bloque 1)"
+requires-python = ">=3.14"
+dependencies = ["claude-agent-sdk==0.2.205"]
+
+[dependency-groups]
+dev = ["pytest>=9.2.0", "ruff>=0.17.8"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
