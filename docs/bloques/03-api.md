@@ -9,7 +9,7 @@ Exponer el dominio con una API que usen por igual Angular, `ia-service` y `mcp-s
 ## Alcance
 
 1. Endpoints del plan general, con filtros y paginación en el buscador.
-2. Login con usuarios de prueba y JWT con rol (`TRAMITADOR`, `RESPONSABLE`), verificable desde los servicios Python.
+2. Login con usuarios de prueba y JWT con el rol `TRAMITADOR`, verificable desde los servicios Python.
 3. Subida y descarga de documentos en un volumen, detrás de una interfaz que permita cambiar el almacenamiento.
 4. Errores `ProblemDetail` con código estable y campos afectados.
 5. `Idempotency-Key` en **todas** las escrituras, no solo en el alta: el bloque 9 la necesita para no ejecutar dos veces una aprobación.
@@ -17,6 +17,8 @@ Exponer el dominio con una API que usen por igual Angular, `ia-service` y `mcp-s
 
 ## A tener en cuenta
 
+- El alta lleva sus documentos (como mínimo, la solicitud firmada): datos y ficheros llegan en la misma operación.
+- Faltan en la API del plan la consulta del catálogo de provincias y el endpoint para corregir el interesado.
 - Validar el tipo real y el tamaño del fichero, no solo la extensión, y no usar nunca el nombre original como ruta.
 - La auditoría distingue `MANUAL` de `ASISTENTE`. Un cliente cualquiera no debería poder falsear ese origen.
 - La consulta de un documento debe servir tanto para descargarlo como para que la IA lo lea.
@@ -38,7 +40,7 @@ Interfaz, extracción de datos y registro de usuarios.
 ## Criterios de aceptación
 
 - Una colección de peticiones o un test recorre un expediente del alta al cierre solo por API.
-- Sin token se responde 401, y con un rol insuficiente, 403.
+- Sin token se responde 401, y con un token sin el rol `TRAMITADOR`, 403.
 - Repetir una escritura con la misma clave devuelve el mismo resultado sin duplicar nada; reutilizar la clave con otro contenido da error.
 - Un fichero no permitido o demasiado grande se rechaza.
 - La CI falla si el OpenAPI y los clientes generados no coinciden.

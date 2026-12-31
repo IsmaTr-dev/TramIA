@@ -31,27 +31,27 @@ Angular ──REST──> expedientes-service (Java) ──> PostgreSQL (esquema
 | `mcp-server` | Tools y resources **de solo lectura** por Streamable HTTP | No tiene BBDD ni escrituras |
 | `frontend` | Buscador, alta, escritorio de tramitación y panel del asistente | No llama a Claude |
 
-**Identidad:** `expedientes-service` emite un JWT para usuarios de prueba con dos roles (`TRAMITADOR`, `RESPONSABLE`). Los otros servicios lo validan y lo propagan: el agente nunca tiene más permisos que el usuario.
+**Identidad:** `expedientes-service` emite un JWT para usuarios de prueba con un único rol (`TRAMITADOR`). Los otros servicios lo validan y lo propagan: el agente nunca tiene más permisos que el usuario.
 
 ## Modelo de datos
 
 **Esquema `expedientes`**
-- Definición: `procedimiento`, `procedimiento_version`, `fase` (con `formulario_schema` en JSON Schema), `transicion` (origen, destino, rol requerido), `tipo_documento`, `fase_documento_requerido`.
-- Ejecución: `expediente` (ligado a una `procedimiento_version`, con fase actual y columna `version` para bloqueo optimista), `expediente_fase` (datos del formulario en JSONB), `documento`, `interesado`.
+- Definición: `procedimiento`, `procedimiento_version`, `fase` (con `formulario_schema` en JSON Schema), `transicion` (origen, destino, si exige el formulario), `tipo_documento`, `fase_documento_permitido`, `transicion_documento_requerido`, `provincia`.
+- Ejecución: `expediente` (ligado a una `procedimiento_version`, con fase actual y columna `version` para bloqueo optimista), `expediente_fase` (datos del formulario en JSONB), `documento`, `interesado`, `contador_expediente`, `clave_idempotencia`.
 - `evento_auditoria`, solo inserción: usuario, origen (`MANUAL` o `ASISTENTE`), acción, antes/después, id de la aprobación.
 
 **Esquema `ia`:** `conversacion` (con el `session_id` del Agent SDK), `mensaje` (copia para pintar la UI; el historial real es la sesión del SDK), `accion_pendiente`, `extraccion`, `uso_llm` (modelo, tokens, caché, latencia, coste).
 
-**Procedimiento inicial (datos semilla con Flyway):** Solicitud → Subsanación (opcional) → Valoración → Resolución → Cierre.
+**Procedimiento inicial (datos semilla con Flyway):** Solicitud → Valoración → Resolución → Cierre.
 
 ## API de `expedientes-service`
 
 - `GET /expedientes` (filtros y paginación), `GET /expedientes/{id}`, `POST /expedientes` (cabecera `Idempotency-Key`)
-- `PUT /expedientes/{id}/fases/{fase}/formulario`, `POST /expedientes/{id}/documentos`
+- `PUT /expedientes/{id}/fases/{fase}/formulario`, `PUT /expedientes/{id}/interesado`, `POST /expedientes/{id}/documentos`
 - `GET /expedientes/{id}/requisitos-pendientes`, `POST /expedientes/{id}/transiciones`
 - `GET /expedientes/{id}/auditoria`, `GET /procedimientos/{id}`
 
-La transición valida siempre en servidor formulario, documentos, rol y versión. Los errores usan `ProblemDetail` con código y campos afectados, para que sirvan igual a la UI y al agente.
+La transición valida siempre en servidor la versión y lo que exija la transición: formulario y documentos. Los errores usan `ProblemDetail` con código y campos afectados, para que sirvan igual a la UI y al agente.
 
 ## Parte de IA
 
@@ -113,7 +113,7 @@ Se hacen en orden, con una sesión nueva por bloque y tests primero.
 |---|---|---|---|
 | 0 | [Base](bloques/00-base.md): repo, documentación, esqueletos, Compose y CI | Los servicios vacíos arrancan juntos | Hecho |
 | 1 | [Prueba de `defer` (código desechable, con coste)](bloques/01-prueba-defer.md) | Una aprobación sobrevive a un reinicio | Hecho |
-| 2 | [Dominio: modelo, fases, transiciones y auditoría](bloques/02-dominio.md) | Los tests impiden avanzar si falta algo | Pendiente |
+| 2 | [Dominio: modelo, fases, transiciones y auditoría](bloques/02-dominio.md) | Los tests impiden avanzar si falta algo | Hecho |
 | 3 | [API REST, login, documentos y OpenAPI](bloques/03-api.md) | Se tramita un expediente entero por API | Pendiente |
 | 4 | [Angular: login, buscador y alta manual](bloques/04-angular-buscador-alta.md) | Se crea y se encuentra un expediente | Pendiente |
 | 5 | [Angular: escritorio de tramitación](bloques/05-angular-escritorio.md) | Se llega al cierre a mano | Pendiente |
@@ -132,11 +132,13 @@ Si el bloque 1 falla, se revisa el diseño de aprobaciones antes de seguir: afec
 3. Se implementa en una rama propia.
 4. Se prueba y se integra en `main` con una pull request revisada. Se actualizan el estado en la tabla y cualquier decisión que haya cambiado.
 
-**Opcional después de la v1:** borrador de requerimiento o resolución, detección de incoherencias entre documentos, aprobación configurable por fase.
+**Pendiente de diseñar:** que el agente genere documentos (por ejemplo, el informe de valoración o la resolución) a partir de la información del expediente, con plantillas guardadas. Falta decidir en qué bloque entra, si es parte de la v1, dónde se guardan las plantillas y en qué formato. Como cualquier escritura del agente, adjuntar el documento generado requerirá aprobación.
+
+**Opcional después de la v1:** detección de incoherencias entre documentos y aprobación configurable por fase.
 
 ## Verificación
 
-- **Dominio:** tests unitarios de la máquina de estados y de integración con Testcontainers. Casos: transición sin documento obligatorio, rol incorrecto, edición concurrente, alta repetida con la misma clave.
+- **Dominio:** tests unitarios de la máquina de estados y de integración con Testcontainers. Casos: transición sin documento obligatorio, edición concurrente, alta repetida con la misma clave.
 - **`ia-service` sin coste (pytest):** hook `PreToolUse` probado como función pura (lectura, escritura, aprobada, rechazada, herramienta desconocida); extracción con cliente simulado y cada `stop_reason`; tools contra un `expedientes-service` simulado.
 - **Aprobaciones con el SDK real (pocas, con coste):** aprobar, rechazar, dos escrituras a la vez, doble clic en aprobar y reinicio con una acción pendiente.
 - **Contrato:** la CI falla si los clientes generados no coinciden con el OpenAPI.

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Comprueba que cada usuario de base de datos solo puede tocar su esquema.
+# Comprueba que cada usuario de base de datos solo puede tocar su esquema, y que el de
+# expedientes-service no puede crear tablas.
 # Requiere PostgreSQL en marcha: docker compose up -d --wait postgres
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -31,18 +32,26 @@ denegado() { # descripción, usuario, sql
   fi
 }
 
-for propio in expedientes ia; do
-  [[ $propio == expedientes ]] && ajeno=ia || ajeno=expedientes
-  tabla="$propio.prueba_permisos"
+for esquema in expedientes ia; do
+  # expedientes lo crea su dueño; la aplicación usa otro usuario
+  if [[ $esquema == expedientes ]]; then
+    dueno=expedientes_admin ajeno=ia
+  else
+    dueno=ia ajeno=expedientes
+  fi
+  tabla="$esquema.prueba_permisos"
 
-  permitido "$propio crea en su esquema" "$propio" "CREATE TABLE IF NOT EXISTS $tabla (id int)"
-  permitido "$propio escribe en su esquema" "$propio" "INSERT INTO $tabla VALUES (1)"
-  denegado "$ajeno no lee $propio" "$ajeno" "SELECT * FROM $tabla"
-  denegado "$ajeno no escribe en $propio" "$ajeno" "INSERT INTO $tabla VALUES (2)"
-  denegado "$ajeno no crea en $propio" "$ajeno" "CREATE TABLE $propio.intrusa (id int)"
-  denegado "$propio no crea en public" "$propio" "CREATE TABLE public.intrusa (id int)"
-  permitido "$propio limpia la prueba" "$propio" "DROP TABLE $tabla"
+  permitido "$dueno crea en su esquema" "$dueno" "CREATE TABLE IF NOT EXISTS $tabla (id int)"
+  permitido "$dueno escribe en su esquema" "$dueno" "INSERT INTO $tabla VALUES (1)"
+  denegado "$ajeno no lee $esquema" "$ajeno" "SELECT * FROM $tabla"
+  denegado "$ajeno no escribe en $esquema" "$ajeno" "INSERT INTO $tabla VALUES (2)"
+  denegado "$ajeno no crea en $esquema" "$ajeno" "CREATE TABLE $esquema.intrusa (id int)"
+  denegado "$dueno no crea en public" "$dueno" "CREATE TABLE public.intrusa (id int)"
+  permitido "$dueno limpia la prueba" "$dueno" "DROP TABLE $tabla"
 done
+
+denegado "la aplicación no crea en expedientes" expedientes "CREATE TABLE expedientes.intrusa (id int)"
+denegado "la aplicación no crea en public" expedientes "CREATE TABLE public.intrusa (id int)"
 
 if ((fallos > 0)); then
   echo "$fallos comprobaciones fallidas"

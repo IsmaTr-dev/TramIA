@@ -19,5 +19,6 @@ Un monorepo con tres servicios (`expedientes-service`, `ia-service`, `mcp-server
 ## Consecuencias
 
 - El permiso lo impone la base de datos; `scripts/verificar-permisos.sh` lo comprueba.
+- En `expedientes` hay además dos usuarios (bloque 2): `expedientes_admin`, dueño del esquema, que solo usa Flyway, y `expedientes`, con el que trabaja el servicio y que en la auditoría solo puede insertar y leer. El servicio conoce las dos contraseñas, así que protege de un fallo o una inyección SQL en la aplicación, no de quien controle el servidor.
 - No hay claves foráneas ni transacciones entre esquemas: las escrituras aprobadas necesitan `Idempotency-Key`.
 - Hay dos herramientas de migración: Flyway y Alembic.

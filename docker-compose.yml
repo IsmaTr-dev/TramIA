@@ -6,6 +6,7 @@ services:
     environment:
       POSTGRES_DB: tramia
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD. Copia .env.example a .env}
+      EXPEDIENTES_ADMIN_DB_PASSWORD: ${EXPEDIENTES_ADMIN_DB_PASSWORD:?Falta EXPEDIENTES_ADMIN_DB_PASSWORD. Copia .env.example a .env}
       EXPEDIENTES_DB_PASSWORD: ${EXPEDIENTES_DB_PASSWORD:?Falta EXPEDIENTES_DB_PASSWORD. Copia .env.example a .env}
       IA_DB_PASSWORD: ${IA_DB_PASSWORD:?Falta IA_DB_PASSWORD. Copia .env.example a .env}
     ports:
@@ -24,6 +25,7 @@ services:
     build: ./expedientes-service
     environment:
       DB_HOST: postgres
+      EXPEDIENTES_ADMIN_DB_PASSWORD: ${EXPEDIENTES_ADMIN_DB_PASSWORD:?Falta EXPEDIENTES_ADMIN_DB_PASSWORD. Copia .env.example a .env}
       EXPEDIENTES_DB_PASSWORD: ${EXPEDIENTES_DB_PASSWORD:?Falta EXPEDIENTES_DB_PASSWORD. Copia .env.example a .env}
     ports:
       - "127.0.0.1:8080:8080"
