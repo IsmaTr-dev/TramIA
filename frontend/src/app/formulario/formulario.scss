@@ -1,0 +1,9 @@
+// Los campos se colocan en la rejilla de quien usa el componente
+:host {
+  display: contents;
+}
+
+.importe input {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

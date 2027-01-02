@@ -1,0 +1,175 @@
+{
+  "SOLICITUD": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "x-orden": [
+      "titulo",
+      "descripcion",
+      "presupuestoTotal",
+      "importeSolicitado",
+      "fechaInicioPrevista"
+    ],
+    "required": [
+      "titulo",
+      "descripcion",
+      "presupuestoTotal",
+      "importeSolicitado",
+      "fechaInicioPrevista"
+    ],
+    "properties": {
+      "titulo": {
+        "type": "string",
+        "title": "Título del proyecto",
+        "maxLength": 200
+      },
+      "descripcion": {
+        "type": "string",
+        "title": "Descripción",
+        "maxLength": 4000,
+        "x-control": "textarea"
+      },
+      "presupuestoTotal": {
+        "type": "number",
+        "title": "Presupuesto total",
+        "x-control": "importe",
+        "exclusiveMinimum": 0
+      },
+      "importeSolicitado": {
+        "type": "number",
+        "title": "Importe solicitado",
+        "x-control": "importe",
+        "exclusiveMinimum": 0
+      },
+      "fechaInicioPrevista": {
+        "type": "string",
+        "title": "Fecha de inicio prevista",
+        "format": "date"
+      }
+    },
+    "additionalProperties": false
+  },
+  "VALORACION": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "x-orden": [
+      "puntuacion",
+      "informe",
+      "propuesta"
+    ],
+    "required": [
+      "puntuacion",
+      "informe",
+      "propuesta"
+    ],
+    "properties": {
+      "informe": {
+        "type": "string",
+        "title": "Informe",
+        "maxLength": 4000,
+        "x-control": "textarea"
+      },
+      "propuesta": {
+        "enum": [
+          "FAVORABLE",
+          "DESFAVORABLE"
+        ],
+        "type": "string",
+        "title": "Propuesta",
+        "x-etiquetas": {
+          "FAVORABLE": "Favorable",
+          "DESFAVORABLE": "Desfavorable"
+        }
+      },
+      "puntuacion": {
+        "type": "integer",
+        "title": "Puntuación",
+        "maximum": 100,
+        "minimum": 0
+      }
+    },
+    "additionalProperties": false
+  },
+  "RESOLUCION": {
+    "type": "object",
+    "allOf": [
+      {
+        "if": {
+          "required": [
+            "sentido"
+          ],
+          "properties": {
+            "sentido": {
+              "const": "CONCEDIDA"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "importeConcedido"
+          ]
+        }
+      },
+      {
+        "if": {
+          "required": [
+            "sentido"
+          ],
+          "properties": {
+            "sentido": {
+              "const": "DENEGADA"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "importeConcedido": false
+          }
+        }
+      }
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "x-orden": [
+      "sentido",
+      "importeConcedido",
+      "fecha",
+      "motivacion"
+    ],
+    "required": [
+      "sentido",
+      "fecha",
+      "motivacion"
+    ],
+    "properties": {
+      "fecha": {
+        "type": "string",
+        "title": "Fecha",
+        "format": "date"
+      },
+      "sentido": {
+        "enum": [
+          "CONCEDIDA",
+          "DENEGADA"
+        ],
+        "type": "string",
+        "title": "Sentido",
+        "x-etiquetas": {
+          "DENEGADA": "Denegada",
+          "CONCEDIDA": "Concedida"
+        }
+      },
+      "motivacion": {
+        "type": "string",
+        "title": "Motivación",
+        "maxLength": 4000,
+        "x-control": "textarea"
+      },
+      "importeConcedido": {
+        "type": "number",
+        "title": "Importe concedido",
+        "x-control": "importe",
+        "exclusiveMinimum": 0
+      }
+    },
+    "additionalProperties": false
+  }
+}
