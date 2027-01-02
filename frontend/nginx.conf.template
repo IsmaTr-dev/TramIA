@@ -1,0 +1,38 @@
+# La imagen de nginx sustituye al arrancar las variables CLAVE_* (ver Dockerfile)
+
+# Quien llame con otro nombre no entra: un dominio ajeno que apunte a esta máquina no llega a la API
+server {
+  listen 80 default_server;
+  return 444;
+}
+
+server {
+  listen 80;
+  server_name localhost 127.0.0.1;
+  root /usr/share/nginx/html;
+
+  # Algo más que los 25 MB del servicio, para que el rechazo lo dé él y diga por qué
+  client_max_body_size 30m;
+
+  # DNS interno de Docker. Con la URL en una variable, nginx arranca aunque un servicio
+  # no esté y vuelve a resolver su dirección si se recrea.
+  resolver 127.0.0.11 valid=10s;
+
+  location /api/ {
+    set $expedientes http://expedientes-service:8080;
+    rewrite ^/api/(.*)$ /$1 break;
+    # La clave la pone el proxy, en lugar de lo que mande el navegador, que no la conoce
+    proxy_set_header Authorization "Bearer ${CLAVE_EXPEDIENTES_FRONTEND}";
+    proxy_pass $expedientes;
+  }
+
+  location /ia/ {
+    set $ia http://ia-service:8000;
+    rewrite ^/ia/(.*)$ /$1 break;
+    proxy_pass $ia;
+  }
+
+  location / {
+    try_files $uri $uri/ /index.html;
+  }
+}

@@ -1,6 +1,11 @@
 """El cliente generado entiende las respuestas de expedientes-service, también con nulos."""
 
+from uuid import UUID
+
+import httpx2
+
 from ia_service.expedientes_api import AuthenticatedClient
+from ia_service.expedientes_api.api.expedientes import descargar_documento
 from ia_service.expedientes_api.models import FaseRecorrida, ResultadoOperacion
 
 
@@ -37,3 +42,21 @@ def test_lee_una_fase_sin_cerrar():
 
     assert fase.cerrada_en is None
     assert fase.datos["titulo"] == "Huerto urbano"
+
+
+def test_descarga_un_documento_como_bytes():
+    def responder(_: httpx2.Request) -> httpx2.Response:
+        return httpx2.Response(
+            200, content=b"%PDF-1.7 contenido", headers={"Content-Type": "application/pdf"}
+        )
+
+    cliente = AuthenticatedClient(
+        base_url="http://expedientes-service:8080",
+        token="clave",
+        httpx_args={"transport": httpx2.MockTransport(responder)},
+    )
+    cualquiera = UUID("01900000-0000-7000-8000-000000000000")
+
+    fichero = descargar_documento.sync(cualquiera, cualquiera, client=cliente)
+
+    assert fichero.payload.read() == b"%PDF-1.7 contenido"

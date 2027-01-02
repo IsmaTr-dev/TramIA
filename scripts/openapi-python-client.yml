@@ -2,3 +2,6 @@
 post_hooks:
   - "ruff check --isolated --fix-only ."
   - "ruff format --isolated ."
+# Sin esto, el generador descarta la respuesta PDF y una descarga correcta se lee como un error
+content_type_overrides:
+  application/pdf: application/octet-stream
