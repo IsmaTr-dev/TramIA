@@ -1,0 +1,174 @@
+.filtros {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1.5fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+  padding: 16px;
+}
+
+.ir {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.progreso {
+  height: 4px;
+  margin-top: 8px;
+}
+
+.cuenta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 16px;
+  margin: 8px 0;
+
+  strong {
+    font-size: 16px;
+  }
+
+  span {
+    font-size: 13px;
+    color: var(--suave);
+  }
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  padding: 12px 16px;
+  border-bottom: 2px solid var(--powder);
+  background: var(--cabecera-tabla);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+
+td {
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--linea);
+  font-variant-numeric: tabular-nums;
+}
+
+tbody tr:hover {
+  background: var(--sobre);
+}
+
+tr.nuevo {
+  background: var(--papaya);
+}
+
+td.numero {
+  font-weight: 600;
+  white-space: nowrap;
+
+  a {
+    display: inline-block;
+    padding: 4px 0;
+    color: var(--cerulean);
+    text-underline-offset: 3px;
+
+    &:hover {
+      color: var(--navy);
+      text-decoration-thickness: 2px;
+    }
+  }
+}
+
+.fase {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.pasos {
+  display: inline-flex;
+  gap: 2px;
+
+  i {
+    width: 10px;
+    height: 6px;
+    background: #d3dfe7;
+
+    &.hecho {
+      background: var(--baltic);
+    }
+  }
+}
+
+.paginas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  font-size: 13px;
+
+  select {
+    min-height: 40px;
+    padding: 4px 8px;
+    border: 1px solid var(--campo);
+    border-radius: 4px;
+    background: var(--hoja);
+    font: inherit;
+    color: inherit;
+  }
+}
+
+@media (max-width: 900px) {
+  .filtros {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ir {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .filtros {
+    grid-template-columns: 1fr;
+  }
+
+  // Cada fila pasa a ser una ficha con sus etiquetas
+  thead {
+    position: absolute;
+    left: -999px;
+  }
+
+  table,
+  tbody,
+  tr,
+  td {
+    display: block;
+  }
+
+  tr {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--linea);
+  }
+
+  td {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 2px 0;
+    border: 0;
+    text-align: right;
+
+    &::before {
+      content: attr(data-l);
+      color: var(--suave);
+      font-size: 13px;
+      font-weight: 400;
+      text-align: left;
+    }
+  }
+}

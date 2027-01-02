@@ -1,0 +1,155 @@
+<div class="titular">
+  <h1 appTitulo>Expedientes</h1>
+  <a matButton="filled" routerLink="/expedientes/nuevo">Nuevo expediente</a>
+</div>
+
+@if (creado(); as numero) {
+  <div class="aviso" role="status">Expediente {{ numero }} creado.</div>
+}
+
+<form class="hoja filtros" novalidate (submit)="buscar($event)">
+  <div class="campo">
+    <label for="numero">Número</label>
+    <mat-form-field>
+      <input
+        matInput
+        id="numero"
+        placeholder="SUB-2027-000001"
+        autocomplete="off"
+        [formField]="f.numero"
+      />
+    </mat-form-field>
+  </div>
+  <div class="campo">
+    <label for="nif">NIF o NIE</label>
+    <mat-form-field>
+      <input matInput id="nif" autocomplete="off" [formField]="f.nif" />
+    </mat-form-field>
+  </div>
+  <div class="campo">
+    <label for="nombre">Nombre o apellidos</label>
+    <mat-form-field>
+      <input matInput id="nombre" autocomplete="off" [formField]="f.nombre" />
+    </mat-form-field>
+  </div>
+  <div class="campo">
+    <label for="fase">Fase</label>
+    <mat-form-field>
+      <select matNativeControl id="fase" [formField]="f.fase">
+        <option value="">Todas</option>
+        @for (fase of fases(); track fase.codigo) {
+          <option [value]="fase.codigo">{{ fase.nombre }}</option>
+        }
+      </select>
+    </mat-form-field>
+  </div>
+  <div class="ir">
+    <button matButton="outlined" type="submit">Buscar</button>
+    <button class="enlace" type="button" (click)="quitarFiltros()">Quitar filtros</button>
+  </div>
+</form>
+
+<div class="progreso" aria-live="polite">
+  @if (cargando()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Buscando expedientes" />
+  }
+</div>
+
+@if (error(); as mensaje) {
+  <div class="hoja vacio" role="alert">
+    <p>{{ mensaje }}</p>
+    <button matButton="outlined" type="button" (click)="reintentar()">Reintentar</button>
+  </div>
+}
+
+@if (resultado(); as r) {
+  <div class="cuenta">
+    <strong aria-live="polite">
+      {{ r.pagina.total }} {{ r.pagina.total === 1 ? 'expediente' : 'expedientes' }}
+    </strong>
+    <span>Los más recientes primero</span>
+  </div>
+
+  @if (filas().length) {
+    <div class="hoja" [attr.aria-busy]="cargando()">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Número</th>
+            <th scope="col">Interesado</th>
+            <th scope="col">NIF</th>
+            <th scope="col">Fase</th>
+            <th scope="col">Fecha de alta</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (e of filas(); track e.id) {
+            <tr [class.nuevo]="e.numero === creado()">
+              <td class="numero" data-l="Número">
+                <a
+                  [routerLink]="['/expedientes', e.id]"
+                  [attr.data-id]="e.id"
+                  (click)="abrir(e.id)"
+                >
+                  {{ e.numero }}
+                </a>
+              </td>
+              <td data-l="Interesado">{{ e.apellidos }}, {{ e.nombre }}</td>
+              <td data-l="NIF">{{ e.nif }}</td>
+              <td data-l="Fase">
+                <span class="fase">
+                  <span class="pasos" aria-hidden="true">
+                    @for (hecho of e.pasos; track $index) {
+                      <i [class.hecho]="hecho"></i>
+                    }
+                  </span>
+                  {{ e.nombreFase }}
+                </span>
+              </td>
+              <td data-l="Fecha de alta">{{ e.creadoEn | date: 'dd/MM/yyyy' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <div class="paginas">
+        <label for="tamano">Por página</label>
+        <select id="tamano" (change)="cambiarTamano($event)">
+          @for (tamano of tamanos; track tamano) {
+            <option [value]="tamano" [selected]="tamano === r.size">{{ tamano }}</option>
+          }
+        </select>
+        <span>{{ rango() }}</span>
+        <button
+          matButton="outlined"
+          type="button"
+          disabledInteractive
+          [disabled]="r.page === 0"
+          (click)="irA(r.page - 1)"
+        >
+          Anterior
+        </button>
+        <button
+          matButton="outlined"
+          type="button"
+          disabledInteractive
+          [disabled]="(r.page + 1) * r.size >= r.pagina.total"
+          (click)="irA(r.page + 1)"
+        >
+          Siguiente
+        </button>
+      </div>
+    </div>
+  } @else if (!r.pagina.total) {
+    <div class="hoja vacio">
+      @if (hayFiltros()) {
+        <h2>Ningún expediente cumple estos filtros</h2>
+        <p class="nota">El número y el NIF tienen que estar completos.</p>
+        <button matButton="outlined" type="button" (click)="quitarFiltros()">Quitar filtros</button>
+      } @else {
+        <h2>Todavía no hay expedientes</h2>
+        <p class="nota">Aquí aparecerán según se den de alta.</p>
+        <a matButton="outlined" routerLink="/expedientes/nuevo">Dar de alta el primero</a>
+      }
+    </div>
+  }
+}
