@@ -1,5 +1,6 @@
 package dev.tramia.procedimiento.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import java.util.Map;
 
@@ -11,5 +12,5 @@ public record DefinicionFase(
     String codigo,
     String nombre,
     int orden,
-    Map<String, Object> formulario,
+    @Schema(types = {"object", "null"}) Map<String, Object> formulario,
     List<String> documentosPermitidos) {}

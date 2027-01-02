@@ -1,6 +1,7 @@
 package dev.tramia.expediente.dto;
 
 import dev.tramia.expediente.model.Sexo;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.UUID;
 
 public record DatosInteresado(
@@ -13,7 +14,7 @@ public record DatosInteresado(
     String codigoPostal,
     String calle,
     String numero,
-    String piso,
-    String letra,
+    @Schema(types = {"string", "null"}) String piso,
+    @Schema(types = {"string", "null"}) String letra,
     String email,
-    String telefono) {}
+    @Schema(types = {"string", "null"}) String telefono) {}

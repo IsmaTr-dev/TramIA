@@ -1,6 +1,7 @@
 package dev.tramia.auditoria;
 
 import dev.tramia.comun.Origen;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
@@ -11,7 +12,10 @@ public record EventoConsulta(
     String usuario,
     Origen origen,
     AccionAuditoria accion,
-    Map<String, Object> antes,
-    Map<String, Object> despues,
-    UUID aprobacionId,
+    @Schema(types = {"object", "null"}) Map<String, Object> antes,
+    @Schema(types = {"object", "null"}) Map<String, Object> despues,
+    @Schema(
+            types = {"string", "null"},
+            format = "uuid")
+        UUID aprobacionId,
     Instant creadoEn) {}

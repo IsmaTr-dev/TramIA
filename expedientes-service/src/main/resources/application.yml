@@ -39,3 +39,10 @@ tramia:
     mcp: ${CLAVE_EXPEDIENTES_MCP:}
   documentos:
     directorio: ${DOCUMENTOS_DIR:/data/documentos}
+
+springdoc:
+  # El contrato se guarda en el repo: claves ordenadas para que no cambie solo
+  writer-with-order-by-keys: true
+  writer-with-default-pretty-printer: true
+  # Con */*, el generador de Python se salta la respuesta
+  default-produces-media-type: application/json

@@ -6,6 +6,7 @@ import dev.tramia.comun.CodigoError;
 import dev.tramia.comun.ErrorDominio;
 import dev.tramia.expediente.dto.AltaExpediente;
 import dev.tramia.expediente.dto.AltaPeticion;
+import dev.tramia.expediente.dto.DocumentoPeticion;
 import dev.tramia.expediente.dto.FormularioPeticion;
 import dev.tramia.expediente.dto.InteresadoPeticion;
 import dev.tramia.expediente.dto.NuevoDocumento;
@@ -25,13 +26,13 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -115,10 +116,9 @@ class EscriturasController {
       @RequestHeader("Idempotency-Key") String clave,
       Actor actor,
       @PathVariable UUID id,
-      @RequestParam("version") int version,
-      @RequestParam("tipo") String tipo,
-      @RequestPart("fichero") MultipartFile fichero) {
-    return ediciones.registrarDocumento(id, version, almacenar(tipo, fichero), actor, clave);
+      @Valid @ModelAttribute DocumentoPeticion documento) {
+    return ediciones.registrarDocumento(
+        id, documento.version(), almacenar(documento.tipo(), documento.fichero()), actor, clave);
   }
 
   @PostMapping("/{id}/transiciones")

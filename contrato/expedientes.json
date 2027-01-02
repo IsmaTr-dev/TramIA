@@ -1,0 +1,1196 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "description" : "API de tramitación de expedientes",
+    "title" : "TramIA: expedientes-service",
+    "version" : "0.1.0"
+  },
+  "servers" : [ {
+    "url" : "http://localhost:8080"
+  } ],
+  "security" : [ {
+    "clave" : [ ]
+  } ],
+  "paths" : {
+    "/expedientes" : {
+      "get" : {
+        "operationId" : "buscarExpedientes",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "numero",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "nif",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "nombre",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "fase",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginaExpedientes"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "expedientes" ]
+      },
+      "post" : {
+        "operationId" : "crearExpediente",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "alta" : {
+                    "$ref" : "#/components/schemas/AltaPeticion"
+                  },
+                  "ficheros" : {
+                    "type" : "array",
+                    "items" : {
+                      "type" : "string",
+                      "format" : "binary"
+                    }
+                  }
+                },
+                "required" : [ "alta" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultadoOperacion"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "expedientes" ]
+      }
+    },
+    "/expedientes/{id}" : {
+      "get" : {
+        "operationId" : "obtenerExpediente",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DetalleExpediente"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "expedientes" ]
+      }
+    },
+    "/expedientes/{id}/auditoria" : {
+      "get" : {
+        "operationId" : "consultarAuditoria",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/EventoConsulta"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "expedientes" ]
+      }
+    },
+    "/expedientes/{id}/documentos" : {
+      "post" : {
+        "operationId" : "subirDocumento",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DocumentoPeticion"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultadoOperacion"
+                }
+              }
+            },
+            "description" : "Created"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "expedientes" ]
+      }
+    },
+    "/expedientes/{id}/documentos/{documentoId}/contenido" : {
+      "get" : {
+        "operationId" : "descargarDocumento",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "documentoId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "binary"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "expedientes" ]
+      }
+    },
+    "/expedientes/{id}/fases/{fase}/formulario" : {
+      "put" : {
+        "operationId" : "guardarFormulario",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "fase",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FormularioPeticion"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultadoOperacion"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "expedientes" ]
+      }
+    },
+    "/expedientes/{id}/interesado" : {
+      "put" : {
+        "operationId" : "corregirInteresado",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/InteresadoPeticion"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultadoOperacion"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "expedientes" ]
+      }
+    },
+    "/expedientes/{id}/requisitos-pendientes" : {
+      "get" : {
+        "operationId" : "consultarRequisitosPendientes",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/RequisitosTransicion"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "expedientes" ]
+      }
+    },
+    "/expedientes/{id}/transiciones" : {
+      "post" : {
+        "operationId" : "avanzarFase",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TransicionPeticion"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResultadoOperacion"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "expedientes" ]
+      }
+    },
+    "/procedimiento-versiones/{id}" : {
+      "get" : {
+        "operationId" : "obtenerVersionProcedimiento",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DefinicionProcedimiento"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "catalogos" ]
+      }
+    },
+    "/procedimientos/{codigo}" : {
+      "get" : {
+        "operationId" : "obtenerProcedimiento",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "codigo",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DefinicionProcedimiento"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "catalogos" ]
+      }
+    },
+    "/provincias" : {
+      "get" : {
+        "operationId" : "listarProvincias",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ProvinciaCatalogo"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "default" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problema"
+                }
+              }
+            },
+            "description" : "Error"
+          }
+        },
+        "tags" : [ "catalogos" ]
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "AltaPeticion" : {
+        "type" : "object",
+        "properties" : {
+          "datos" : {
+            "type" : "object",
+            "additionalProperties" : { }
+          },
+          "documentos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TipoAportado"
+            }
+          },
+          "interesado" : {
+            "$ref" : "#/components/schemas/DatosInteresado"
+          },
+          "procedimiento" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "datos", "documentos", "interesado", "procedimiento" ]
+      },
+      "DatosInteresado" : {
+        "type" : "object",
+        "properties" : {
+          "apellidos" : {
+            "type" : "string"
+          },
+          "calle" : {
+            "type" : "string"
+          },
+          "codigoPostal" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "letra" : {
+            "type" : [ "string", "null" ]
+          },
+          "municipio" : {
+            "type" : "string"
+          },
+          "nif" : {
+            "type" : "string"
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "numero" : {
+            "type" : "string"
+          },
+          "piso" : {
+            "type" : [ "string", "null" ]
+          },
+          "provinciaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sexo" : {
+            "type" : "string",
+            "enum" : [ "HOMBRE", "MUJER" ]
+          },
+          "telefono" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "apellidos", "calle", "codigoPostal", "email", "municipio", "nif", "nombre", "numero", "provinciaId", "sexo" ]
+      },
+      "DefinicionFase" : {
+        "type" : "object",
+        "properties" : {
+          "codigo" : {
+            "type" : "string"
+          },
+          "documentosPermitidos" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "formulario" : {
+            "type" : [ "object", "null" ],
+            "additionalProperties" : { }
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "orden" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "codigo", "documentosPermitidos", "nombre", "orden" ]
+      },
+      "DefinicionProcedimiento" : {
+        "type" : "object",
+        "properties" : {
+          "codigo" : {
+            "type" : "string"
+          },
+          "fases" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DefinicionFase"
+            }
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "tiposDocumento" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DefinicionTipoDocumento"
+            }
+          },
+          "transiciones" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DefinicionTransicion"
+            }
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "versionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "codigo", "fases", "nombre", "tiposDocumento", "transiciones", "version", "versionId" ]
+      },
+      "DefinicionTipoDocumento" : {
+        "type" : "object",
+        "properties" : {
+          "codigo" : {
+            "type" : "string"
+          },
+          "nombre" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "codigo", "nombre" ]
+      },
+      "DefinicionTransicion" : {
+        "type" : "object",
+        "properties" : {
+          "destino" : {
+            "type" : "string"
+          },
+          "documentosRequeridos" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "exigeFormulario" : {
+            "type" : "boolean"
+          },
+          "origen" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "destino", "documentosRequeridos", "exigeFormulario", "origen" ]
+      },
+      "DetalleExpediente" : {
+        "type" : "object",
+        "properties" : {
+          "actualizadoEn" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "actualizadoPor" : {
+            "type" : "string"
+          },
+          "creadoEn" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "creadoPor" : {
+            "type" : "string"
+          },
+          "documentos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DocumentoAportado"
+            }
+          },
+          "faseActual" : {
+            "type" : "string"
+          },
+          "fases" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FaseRecorrida"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "interesado" : {
+            "$ref" : "#/components/schemas/DatosInteresado"
+          },
+          "numero" : {
+            "type" : "string"
+          },
+          "procedimientoVersionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "actualizadoEn", "actualizadoPor", "creadoEn", "creadoPor", "documentos", "faseActual", "fases", "id", "interesado", "numero", "procedimientoVersionId", "version" ]
+      },
+      "DocumentoAportado" : {
+        "type" : "object",
+        "properties" : {
+          "fase" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "sha256" : {
+            "type" : "string"
+          },
+          "subidoEn" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "subidoPor" : {
+            "type" : "string"
+          },
+          "tamanoBytes" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "tipo" : {
+            "type" : "string"
+          },
+          "tipoMime" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "fase", "id", "nombre", "sha256", "subidoEn", "subidoPor", "tamanoBytes", "tipo", "tipoMime" ]
+      },
+      "DocumentoPeticion" : {
+        "type" : "object",
+        "properties" : {
+          "fichero" : {
+            "type" : "string",
+            "format" : "binary"
+          },
+          "tipo" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "fichero", "tipo", "version" ]
+      },
+      "EventoConsulta" : {
+        "type" : "object",
+        "properties" : {
+          "accion" : {
+            "type" : "string",
+            "enum" : [ "ALTA", "FORMULARIO_GUARDADO", "INTERESADO_CORREGIDO", "DOCUMENTO_REGISTRADO", "FASE_AVANZADA" ]
+          },
+          "antes" : {
+            "type" : [ "object", "null" ],
+            "additionalProperties" : { }
+          },
+          "aprobacionId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "creadoEn" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "despues" : {
+            "type" : [ "object", "null" ],
+            "additionalProperties" : { }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "origen" : {
+            "type" : "string",
+            "enum" : [ "MANUAL", "ASISTENTE" ]
+          },
+          "usuario" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "accion", "creadoEn", "id", "origen", "usuario" ]
+      },
+      "Fallo" : {
+        "type" : "object",
+        "properties" : {
+          "campo" : {
+            "type" : "string"
+          },
+          "motivo" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "campo", "motivo" ]
+      },
+      "FaseRecorrida" : {
+        "type" : "object",
+        "properties" : {
+          "cerradaEn" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "cerradaPor" : {
+            "type" : [ "string", "null" ]
+          },
+          "codigo" : {
+            "type" : "string"
+          },
+          "datos" : {
+            "type" : "object",
+            "additionalProperties" : { }
+          },
+          "entradaEn" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "codigo", "datos", "entradaEn" ]
+      },
+      "FormularioPeticion" : {
+        "type" : "object",
+        "properties" : {
+          "datos" : {
+            "type" : "object",
+            "additionalProperties" : { }
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "datos", "version" ]
+      },
+      "InteresadoPeticion" : {
+        "type" : "object",
+        "properties" : {
+          "interesado" : {
+            "$ref" : "#/components/schemas/DatosInteresado"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "interesado", "version" ]
+      },
+      "PaginaExpedientes" : {
+        "type" : "object",
+        "properties" : {
+          "contenido" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ResumenExpediente"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "contenido", "page", "size", "total" ]
+      },
+      "Problema" : {
+        "type" : "object",
+        "properties" : {
+          "campos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Fallo"
+            }
+          },
+          "codigo" : {
+            "type" : "string",
+            "enum" : [ "TRANSICION_NO_PERMITIDA", "REQUISITOS_PENDIENTES", "FORMULARIO_NO_VALIDO", "DATOS_NO_VALIDOS", "DOCUMENTO_NO_PERMITIDO", "FASE_NO_EDITABLE", "CONFLICTO_VERSION", "CLAVE_REUTILIZADA", "NO_ENCONTRADO", "PETICION_NO_VALIDA", "NO_AUTENTICADO", "SIN_PERMISO", "FICHERO_NO_PERMITIDO", "FICHERO_DEMASIADO_GRANDE", "ERROR_INTERNO" ]
+          },
+          "detail" : {
+            "type" : "string"
+          },
+          "documentos" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "instance" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "campos", "codigo", "detail", "documentos", "status", "title" ]
+      },
+      "ProvinciaCatalogo" : {
+        "type" : "object",
+        "properties" : {
+          "codigo" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nombre" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "codigo", "id", "nombre" ]
+      },
+      "RequisitosTransicion" : {
+        "type" : "object",
+        "properties" : {
+          "campos" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Fallo"
+            }
+          },
+          "documentos" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "faseDestino" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "campos", "documentos", "faseDestino" ]
+      },
+      "ResultadoOperacion" : {
+        "type" : "object",
+        "properties" : {
+          "documentoId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "expedienteId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "fase" : {
+            "type" : "string"
+          },
+          "numero" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "expedienteId", "fase", "numero", "version" ]
+      },
+      "ResumenExpediente" : {
+        "type" : "object",
+        "properties" : {
+          "apellidos" : {
+            "type" : "string"
+          },
+          "creadoEn" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "fase" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "nif" : {
+            "type" : "string"
+          },
+          "nombre" : {
+            "type" : "string"
+          },
+          "numero" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "apellidos", "creadoEn", "fase", "id", "nif", "nombre", "numero" ]
+      },
+      "TipoAportado" : {
+        "type" : "object",
+        "properties" : {
+          "tipo" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "tipo" ]
+      },
+      "TransicionPeticion" : {
+        "type" : "object",
+        "properties" : {
+          "faseDestino" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "faseDestino", "version" ]
+      }
+    },
+    "securitySchemes" : {
+      "clave" : {
+        "scheme" : "bearer",
+        "type" : "http"
+      }
+    }
+  }
+}
