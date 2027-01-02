@@ -31,6 +31,16 @@ docker compose up --build
 ./mvnw spotless:apply
 ```
 
+Al cambiar la API, actualizar el contrato (desde `expedientes-service`) y regenerar los clientes (desde la raíz, requiere Java, Node y `uv`). El código generado no se edita:
+
+```bash
+./mvnw test -Dtest=ContratoTest -Dcontrato.actualizar=true
+```
+
+```bash
+./scripts/generar-clientes.sh
+```
+
 `ia-service` y `mcp-server`, desde su carpeta:
 
 ```bash

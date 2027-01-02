@@ -101,10 +101,11 @@ PDF guardado → clasificación y extracción con salida estructurada → valida
 ```
 expedientes-service/  ia-service/  mcp-server/  frontend/
 contrato/             OpenAPI de expedientes-service
+scripts/              comprobaciones y generación de clientes
 evals/                casos sintéticos (PDF + JSON esperado) y resultados
 docs/plan.md          este documento
 docs/bloques/         plan concreto de cada bloque
-docs/adr/             decisiones: servicios, tools frente a MCP, Java y Python, Messages API frente a Agent SDK, aprobación con `defer`
+docs/adr/             decisiones: servicios, tools frente a MCP, Java y Python, Messages API frente a Agent SDK, aprobación con `defer`, claves por módulo
 docs/certificacion.md dominio de la guía → dónde se demuestra en el código
 CLAUDE.md  docker-compose.yml  .env.example  .github/workflows/ci.yml
 ```
@@ -127,7 +128,7 @@ Se hacen en orden, con una sesión nueva por bloque y tests primero.
 | 0 | [Base](bloques/00-base.md): repo, documentación, esqueletos, Compose y CI | Los servicios vacíos arrancan juntos | Hecho |
 | 1 | [Prueba de `defer` (código desechable, con coste)](bloques/01-prueba-defer.md) | Una aprobación sobrevive a un reinicio | Hecho |
 | 2 | [Dominio: modelo, fases, transiciones y auditoría](bloques/02-dominio.md) | Los tests impiden avanzar si falta algo | Hecho |
-| 3 | [API REST, claves de acceso, documentos y OpenAPI](bloques/03-api.md) | Se tramita un expediente entero por API | Pendiente |
+| 3 | [API REST, claves de acceso, documentos y OpenAPI](bloques/03-api.md) | Se tramita un expediente entero por API | Hecho |
 | 4 | [Angular: buscador y alta manual](bloques/04-angular-buscador-alta.md) | Se crea y se encuentra un expediente | Pendiente |
 | 5 | [Angular: escritorio de tramitación](bloques/05-angular-escritorio.md) | Se llega al cierre a mano | Pendiente |
 | 6 | [Alta desde PDF y primeras evals](bloques/06-alta-desde-pdf.md) | Un PDF acaba en un alta revisada | Pendiente |

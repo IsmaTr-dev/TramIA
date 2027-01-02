@@ -24,6 +24,7 @@ Exponer las consultas del tramitador por MCP, de forma que las use el asistente 
 - La API del SDK `mcp` cambia entre las ramas 1.x y 2.x: usar la documentación de la 2.x.
 
 - La clave con la que se llama a `mcp-server` no se reenvía: a la API va la suya.
+- El cliente está en `mcp_server.expedientes_api` (`AuthenticatedClient`). Compose todavía no pasa `CLAVE_EXPEDIENTES_MCP` a este servicio.
 - `AuthSettings` del SDK está pensado para OAuth y exige un `issuer_url`. Comprobar si basta con un middleware propio que compare la clave.
 
 Referencia: [autorización en el SDK de Python](https://py.sdk.modelcontextprotocol.io/v2/run/authorization/).

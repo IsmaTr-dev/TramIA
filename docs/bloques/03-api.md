@@ -131,3 +131,16 @@ Cada paso empieza por su test.
 - Repetir una escritura con la misma clave de idempotencia, subidas incluidas, devuelve el mismo resultado sin duplicar nada; reutilizarla con otro contenido da error.
 - Un fichero que no es PDF o pasa de 10 MB se rechaza con su `ProblemDetail`, también a través del proxy de Compose.
 - La CI falla si el OpenAPI y los clientes generados no coinciden.
+
+## Resultado (2027-01-02)
+
+Los criterios se cumplen en local: `./mvnw verify`, los tests de Python y los de Angular pasan. Con Compose desde cero, el cliente Python generado lleva un expediente del alta al cierre y los dos proxies ponen la clave. La CI no se ha ejecutado todavía sobre esta rama.
+
+Concretado al implementarlo:
+
+- En el alta se guardan primero los ficheros y después se comprueba el resto: una petición rechazada deja ficheros huérfanos.
+- Con la clave de `ia-service`, el id de la aprobación debe ir en minúsculas, la forma canónica del UUID: otra grafía sería otra clave de idempotencia y se escribiría dos veces.
+- El proxy de `/ia/` todavía no pone clave (bloque 6).
+- En el contrato, los campos que pueden venir vacíos se declaran nulos; sin eso, el cliente Python falla al leerlos.
+- `openapi-python-client` descartaba la respuesta `application/pdf` y leía una descarga correcta como un error. Se le indica que la trate como binario (`scripts/openapi-python-client.yml`).
+- El cliente de Angular compila, pero no se ha usado todavía contra el servicio (bloque 4).
