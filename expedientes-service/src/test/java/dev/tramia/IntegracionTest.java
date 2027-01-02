@@ -1,5 +1,9 @@
 package dev.tramia;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
@@ -12,6 +16,10 @@ import org.testcontainers.utility.MountableFile;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public abstract class IntegracionTest {
 
+  protected static final String CLAVE_FRONTEND = "prueba-clave-frontend";
+  protected static final String CLAVE_IA = "prueba-clave-ia";
+  protected static final String CLAVE_MCP = "prueba-clave-mcp";
+
   // El mismo script de inicialización que usa Compose: los tests ven los permisos reales
   protected static final PostgreSQLContainer POSTGRES =
       new PostgreSQLContainer("postgres:18")
@@ -22,6 +30,16 @@ public abstract class IntegracionTest {
           .withCopyFileToContainer(
               MountableFile.forHostPath("../db/init/01-esquemas.sh", 0755),
               "/docker-entrypoint-initdb.d/01-esquemas.sh");
+
+  protected static final Path DOCUMENTOS = directorioTemporal();
+
+  private static Path directorioTemporal() {
+    try {
+      return Files.createTempDirectory("tramia-documentos");
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
 
   static {
     // Se arranca una vez y lo detiene Testcontainers al terminar la JVM
@@ -41,5 +59,9 @@ public abstract class IntegracionTest {
     registry.add("spring.datasource.password", () -> "test-expedientes");
     registry.add("spring.flyway.user", () -> "expedientes_admin");
     registry.add("spring.flyway.password", () -> "test-admin");
+    registry.add("tramia.claves.frontend", () -> CLAVE_FRONTEND);
+    registry.add("tramia.claves.ia", () -> CLAVE_IA);
+    registry.add("tramia.claves.mcp", () -> CLAVE_MCP);
+    registry.add("tramia.documentos.directorio", () -> DOCUMENTOS.toString());
   }
 }

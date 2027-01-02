@@ -98,6 +98,7 @@ Toda respuesta de error es `ProblemDetail` con `codigo`, `campos` y `documentos`
 - La CI ejecuta el script y falla si el resultado cambia algo.
 - Versiones de los generadores fijadas. `openapi-python-client` 0.30.0 genera con `httpx2`, como el resto del repo. `openapi-generator` necesita Java.
 - springdoc publica OpenAPI 3.1. Si un generador falla con él, se publica 3.0.
+- Las respuestas se declaran `application/json`: con `*/*`, `openapi-python-client` las omite (comprobado al probar los generadores).
 
 ## A tener en cuenta
 

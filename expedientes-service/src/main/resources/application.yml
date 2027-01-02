@@ -18,3 +18,12 @@ spring:
 
 server:
   port: 8080
+
+tramia:
+  # Una clave por cada llamante. Con el valor vacío por defecto, si falta una el servicio no arranca
+  claves:
+    frontend: ${CLAVE_EXPEDIENTES_FRONTEND:}
+    ia: ${CLAVE_EXPEDIENTES_IA:}
+    mcp: ${CLAVE_EXPEDIENTES_MCP:}
+  documentos:
+    directorio: ${DOCUMENTOS_DIR:/data/documentos}
