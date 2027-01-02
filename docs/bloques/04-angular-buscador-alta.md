@@ -199,6 +199,13 @@ Cada paso empieza por su test.
 9. Playwright: `frontend/e2e/`, `docker-compose.e2e.yml` (solo publica el frontend, en el puerto 4300, para convivir con el Compose de desarrollo), un script que lo levanta y lo borra, y un job de CI.
 10. Documentación: comandos en `CLAUDE.md` y `README.md` (que hoy dice que la portada muestra el estado de los servicios), la búsqueda en el [bloque 3](03-api.md) y el estado en `plan.md`.
 
+## Lo que salió al implementarlo
+
+- **Signal Forms encaja** con Material (texto, selector, fecha y errores del servidor), así que no hizo falta Reactive Forms. Material no pone `aria-invalid` en un obligatorio vacío; sí `aria-required`.
+- El componente de formulario recibe los campos y el árbol del formulario, no el esquema. Quien lo usa lee el esquema (`leerEsquema`), pone los valores iniciales (`modeloInicial`), añade sus validaciones y reparte los errores del servidor. Así la regla que cruza importes queda en el alta.
+- Sin `canceledNavigationResolution: 'computed'`, el router dejaba el historial descolocado tras «Seguir editando» y el segundo «atrás» salía sin preguntar. Lo cubre una prueba de extremo a extremo.
+- Las pruebas de extremo a extremo usan los valores de `.env.example`, sin API key.
+
 ## Criterios de aceptación
 
 - Se crea un expediente y se encuentra por número, por NIF y por nombre y apellidos en cualquier orden, con o sin `ñ`.

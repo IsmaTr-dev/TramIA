@@ -57,6 +57,12 @@ npm run lint
 npm start
 ```
 
+Pruebas de extremo a extremo, desde la raíz. Levantan un sistema aparte en el puerto 4300 y lo borran al acabar; en local usan el Google Chrome instalado:
+
+```bash
+./scripts/e2e.sh
+```
+
 Comprobaciones con Compose en marcha, desde la raíz:
 
 ```bash

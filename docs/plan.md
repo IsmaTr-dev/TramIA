@@ -105,7 +105,7 @@ PDF guardado → clasificación y extracción con salida estructurada → valida
 ```
 expedientes-service/  ia-service/  mcp-server/  frontend/
 contrato/             OpenAPI de expedientes-service
-scripts/              comprobaciones y generación de clientes
+scripts/              comprobaciones, generación de clientes y pruebas de extremo a extremo
 evals/                casos sintéticos (PDF + JSON esperado) y resultados
 docs/plan.md          este documento
 docs/bloques/         plan concreto de cada bloque
@@ -134,7 +134,7 @@ Se hacen en orden, con una sesión nueva por bloque y tests primero.
 | 1 | [Prueba de `defer` (código desechable, con coste)](bloques/01-prueba-defer.md) | Una aprobación sobrevive a un reinicio | Hecho |
 | 2 | [Dominio: modelo, fases, transiciones y auditoría](bloques/02-dominio.md) | Los tests impiden avanzar si falta algo | Hecho |
 | 3 | [API REST, claves de acceso, documentos y OpenAPI](bloques/03-api.md) | Se tramita un expediente entero por API | Hecho |
-| 4 | [Angular: buscador y alta manual](bloques/04-angular-buscador-alta.md) | Se crea y se encuentra un expediente | Pendiente |
+| 4 | [Angular: buscador y alta manual](bloques/04-angular-buscador-alta.md) | Se crea y se encuentra un expediente | Hecho |
 | 5 | [Angular: escritorio de tramitación](bloques/05-angular-escritorio.md) | Se llega al cierre a mano | Pendiente |
 | 6 | [Alta desde PDF y primeras evals](bloques/06-alta-desde-pdf.md) | Un PDF acaba en un alta revisada | Pendiente |
 | 7 | [`mcp-server`](bloques/07-mcp-server.md) | Se consultan expedientes desde Claude Code | Pendiente |

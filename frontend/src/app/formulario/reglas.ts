@@ -54,7 +54,11 @@ function motivoDeRechazo(campo: Campo, texto: string): string | null {
   switch (campo.control) {
     case 'importe':
       // El esquema exige que sea mayor que cero
-      return leerImporte(texto) ? null : 'Escribe un importe mayor que cero, como 1.234,56';
+      if (leerImporte(texto)) return null;
+      // «1234.5» o «10.50»: el punto está haciendo de coma
+      return /\.\d{1,2}$/.test(texto.trim())
+        ? 'Usa la coma para los decimales, como 1.234,56'
+        : 'Escribe un importe mayor que cero, como 1.234,56';
     case 'entero': {
       const numero = /^-?\d+$/.test(texto.trim()) ? Number(texto) : NaN;
       const vale = numero >= (campo.minimo ?? -Infinity) && numero <= (campo.maximo ?? Infinity);

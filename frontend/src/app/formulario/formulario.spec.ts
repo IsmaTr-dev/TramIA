@@ -96,10 +96,10 @@ describe('Formulario', () => {
   it('explica cómo escribir un importe', async () => {
     const { poner, fallo } = await montar(esquemas.SOLICITUD);
 
-    for (const malo of ['1234.5', '0']) {
-      await poner({ presupuestoTotal: malo });
-      expect(fallo('presupuestoTotal')).toContain('Escribe un importe mayor que cero');
-    }
+    await poner({ presupuestoTotal: '1234.5' });
+    expect(fallo('presupuestoTotal')).toContain('Usa la coma para los decimales');
+    await poner({ presupuestoTotal: '0' });
+    expect(fallo('presupuestoTotal')).toContain('Escribe un importe mayor que cero');
     await poner({ presupuestoTotal: '1.234,5' });
     expect(fallo('presupuestoTotal')).toBe('');
   });
