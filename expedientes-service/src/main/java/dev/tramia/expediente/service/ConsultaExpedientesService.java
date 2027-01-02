@@ -14,6 +14,7 @@ import dev.tramia.expediente.model.Sexo;
 import dev.tramia.validacion.Nif;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.text.Normalizer;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -21,6 +22,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -34,8 +36,11 @@ import tools.jackson.databind.json.JsonMapper;
 @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
 public class ConsultaExpedientesService {
 
-  private static final String CON_TILDE = "áàäâéèëêíìïîóòöôúùüû";
-  private static final String SIN_TILDE = "aaaaeeeeiiiioooouuuu";
+  // La ñ cuenta como n: quien busca no siempre puede escribirla
+  private static final String CON_TILDE = "áàäâéèëêíìïîóòöôúùüûñ";
+  private static final String SIN_TILDE = "aaaaeeeeiiiioooouuuun";
+  private static final Pattern SEPARADORES =
+      Pattern.compile("[\\s,]+", Pattern.UNICODE_CHARACTER_CLASS);
 
   private final JdbcClient jdbc;
   private final JsonMapper json;
@@ -50,22 +55,24 @@ public class ConsultaExpedientesService {
     var condiciones = new ArrayList<String>();
     var valores = new LinkedHashMap<String, Object>();
     if (hay(filtro.numero())) {
-      condiciones.add("e.numero = :numero");
+      // Vale un trozo, como el año: con strpos no hay comodines
+      condiciones.add("strpos(e.numero, :numero) > 0");
       valores.put("numero", filtro.numero().strip().toUpperCase());
     }
     if (hay(filtro.nif())) {
       condiciones.add("i.nif = :nif");
       valores.put("nif", Nif.normalizar(filtro.nif()));
     }
-    if (hay(filtro.nombre())) {
+    var palabras = palabras(filtro.nombre());
+    for (var i = 0; i < palabras.size(); i++) {
       // strpos en lugar de like: lo que se busca no tiene comodines
       condiciones.add(
           "strpos("
               + sinTildes("i.nombre || ' ' || i.apellidos")
               + ", "
-              + sinTildes(":nombre")
+              + sinTildes(":nombre" + i)
               + ") > 0");
-      valores.put("nombre", filtro.nombre().strip());
+      valores.put("nombre" + i, palabras.get(i));
     }
     if (hay(filtro.fase())) {
       condiciones.add("f.codigo = :fase");
@@ -225,6 +232,19 @@ public class ConsultaExpedientesService {
 
   private Map<String, Object> objeto(String texto) {
     return json.readValue(texto, new TypeReference<>() {});
+  }
+
+  /** Cada palabra se busca por separado, para que valga cualquier orden. */
+  private static List<String> palabras(String nombre) {
+    if (!hay(nombre)) {
+      return List.of();
+    }
+    // NFC: una tilde pegada desde otro programa puede venir separada de su letra
+    return SEPARADORES
+        .splitAsStream(Normalizer.normalize(nombre, Normalizer.Form.NFC))
+        .filter(palabra -> !palabra.isEmpty())
+        .distinct()
+        .toList();
   }
 
   private static String sinTildes(String expresion) {

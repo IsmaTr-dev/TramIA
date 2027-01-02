@@ -8,6 +8,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.tramia.ApiTest;
 import dev.tramia.Ejemplos;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -114,12 +115,23 @@ class ConsultasApiTest extends ApiTest {
     var creado = crear("Íñigo", "Múñoz Zzbusca", "12345678Z", pdf("tildes " + UUID.randomUUID()));
 
     for (var nombre : List.of("iñigo", "INIGO MUNOZ", "muñoz zzbusca", "ñoz zzb")) {
-      var encontrados =
-          buscar("nombre=" + nombre.replace("INIGO", "IÑIGO").replace("MUNOZ", "MUÑOZ"));
-
-      assertThat(ids(encontrados)).as(nombre).containsExactly(creado);
+      assertThat(ids(buscar("nombre=" + nombre))).as(nombre).containsExactly(creado);
     }
     assertThat(ids(buscar("nombre=zzbusca%"))).isEmpty();
+  }
+
+  @Test
+  void cadaPalabraDelNombreSeBuscaPorSeparado() {
+    var creado =
+        crear("Zoë Begoña", "Zzpalabras Peña", "12345678Z", pdf("palabras " + UUID.randomUUID()));
+    // Así llega una tilde pegada desde algunos programas: la letra y, aparte, el acento
+    var descompuesto = Normalizer.normalize("Begoña Zzpalabras", Normalizer.Form.NFD);
+
+    for (var nombre :
+        List.of("zzpalabras begona", "Zzpalabras Peña, Zoë", "  peña   zzpal ", descompuesto)) {
+      assertThat(ids(buscar("nombre=" + nombre))).as(nombre).containsExactly(creado);
+    }
+    assertThat(ids(buscar("nombre=zzpalabras nadie"))).isEmpty();
   }
 
   @Test
@@ -132,6 +144,22 @@ class ConsultasApiTest extends ApiTest {
     assertThat(ids(buscar("nombre=zzfiltro&nif=00000000t"))).containsExactly(segundo);
     assertThat(ids(buscar("nombre=zzfiltro&fase=SOLICITUD"))).containsExactly(segundo, primero);
     assertThat(ids(buscar("nombre=zzfiltro&fase=CIERRE"))).isEmpty();
+  }
+
+  @Test
+  void elNumeroSeBuscaTambienAMedias() {
+    var creado = crear("Trozo", "Zznumero", "12345678Z", pdf("n1 " + UUID.randomUUID()));
+    var numero = consultar("/expedientes/" + creado).json().path("numero").asString();
+    var delAnio = numero.substring(0, numero.lastIndexOf('-') + 1);
+    var secuencia = numero.substring(numero.lastIndexOf('-') + 1);
+
+    for (var trozo : List.of(numero, delAnio, delAnio.toLowerCase(), secuencia, " " + secuencia)) {
+      assertThat(ids(buscar("nombre=zznumero&numero=" + trozo))).as(trozo).containsExactly(creado);
+    }
+    // Sin comodines: lo que se escribe se busca tal cual
+    for (var trozo : List.of("SUB-1999", "%", "SUB_")) {
+      assertThat(ids(buscar("nombre=zznumero&numero=" + trozo))).as(trozo).isEmpty();
+    }
   }
 
   @Test

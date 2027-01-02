@@ -1,39 +1,277 @@
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
+// La guía de estilo está en docs/estilo.md
 @use '@angular/material' as mat;
 
+@font-face {
+  font-family: 'Instrument Sans';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/instrument-sans.woff2') format('woff2');
+}
+
+:root {
+  --indigo: #21295c;
+  --navy: #1b3b6f;
+  --baltic: #065a82;
+  --cerulean: #1c7293;
+  --powder: #9eb3c2;
+  --amber: #f0c808;
+  --papaya: #fff1d0;
+  --error: #b3261e;
+  --campo: #5f7d93;
+  --suave: #47566e;
+  --pagina: #f2f5f7;
+  --hoja: #ffffff;
+  --cabecera-tabla: #f8fafb;
+  --linea: #d6e0e7;
+  --sobre: #eef4f7;
+}
+
 html {
-  height: 100%;
+  color-scheme: light;
   @include mat.theme(
     (
       color: (
         primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
+        theme-type: light,
       ),
-      typography: Roboto,
+      typography: 'Instrument Sans',
       density: 0,
+    )
+  );
+  // Material deriva los tonos de una paleta: aquí se fijan los de la guía
+  @include mat.theme-overrides(
+    (
+      primary: #065a82,
+      on-primary: #ffffff,
+      error: #b3261e,
+      surface: #ffffff,
+      on-surface: #21295c,
+      on-surface-variant: #47566e,
+      outline: #5f7d93,
+      outline-variant: #d6e0e7,
+    )
+  );
+  @include mat.form-field-overrides(
+    (
+      container-height: 40px,
+      container-vertical-padding: 8px,
+      container-text-size: 15px,
+      outlined-container-shape: 4px,
+    )
+  );
+  @include mat.button-overrides(
+    (
+      filled-container-shape: 4px,
+      filled-label-text-weight: 600,
+      outlined-container-shape: 4px,
+      outlined-label-text-weight: 600,
+      outlined-outline-color: #065a82,
+    )
+  );
+  // Las listas desplegadas y el calendario, como las hojas de la aplicación
+  @include mat.select-overrides(
+    (
+      panel-background-color: #ffffff,
+      container-elevation-shadow: 0 6px 20px rgb(33 41 92 / 18%),
+      trigger-text-size: 15px,
+    )
+  );
+  @include mat.option-overrides(
+    (
+      label-text-size: 15px,
+      hover-state-layer-color: rgb(6 90 130 / 8%),
+      focus-state-layer-color: rgb(6 90 130 / 14%),
+      selected-state-layer-color: #fff1d0,
+      selected-state-label-text-color: #21295c,
+    )
+  );
+  @include mat.datepicker-overrides(
+    (
+      calendar-container-background-color: #ffffff,
+      calendar-container-shape: 6px,
+      calendar-container-elevation-shadow: 0 6px 20px rgb(33 41 92 / 18%),
     )
   );
 }
 
-body {
-  // Default the application to a light color theme. This can be changed to
-  // `dark` to enable the dark color theme, or to `light dark` to defer to the
-  // user's system settings.
-  color-scheme: light;
-
-  // Set a default background, font and text colors for the application using
-  // Angular Material's system-level CSS variables. Learn more about these
-  // variables at https://material.angular.dev/guide/system-variables
-  background-color: var(--mat-sys-surface);
-  color: var(--mat-sys-on-surface);
-  font: var(--mat-sys-body-medium);
-
-  // Reset the user agent margin.
-  margin: 0;
-  height: 100%;
+.mat-mdc-select-panel {
+  border: 1px solid var(--linea);
+  border-radius: 4px !important;
 }
-/* You can add global styles to this file, and also import other style files */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--pagina);
+  color: var(--indigo);
+  font:
+    400 15px/1.5 'Instrument Sans',
+    system-ui,
+    sans-serif;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible,
+.mat-mdc-button-base:focus-visible {
+  outline: 3px solid var(--cerulean);
+  outline-offset: 2px;
+}
+
+.mat-mdc-unelevated-button.mat-mdc-button-base:not(:disabled):hover {
+  background-color: var(--navy);
+}
+
+.mat-mdc-outlined-button.mat-mdc-button-base:not(:disabled) {
+  background-color: var(--hoja);
+}
+
+h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+// Lo que comparten todas las pantallas
+
+.ancho {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 32px;
+}
+
+.titular {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.hoja {
+  background: var(--hoja);
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+}
+
+.vacio {
+  padding: 40px 16px;
+  text-align: center;
+}
+
+.aviso {
+  background: var(--papaya);
+  border: 1px solid var(--amber);
+  border-radius: 4px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+}
+
+.enlace {
+  display: inline-block;
+  min-height: 40px;
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--cerulean);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.volver {
+  min-height: 0;
+  padding: 4px 0;
+  margin-bottom: 8px;
+}
+
+// Etiqueta encima del campo, y el error debajo
+.campo {
+  label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 13px;
+    font-weight: 600;
+
+    small {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--suave);
+    }
+  }
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+.nota {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--suave);
+}
+
+.fallo {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--error);
+}
+
+@media (max-width: 640px) {
+  .ancho {
+    padding-inline: 16px;
+  }
+}
+
+.asterisco {
+  color: var(--error);
+}
+
+// Rejilla de seis columnas de los formularios
+.campos {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px 12px;
+  align-content: start;
+}
+
+.f1 {
+  grid-column: span 1;
+}
+
+.f2 {
+  grid-column: span 2;
+}
+
+.f3 {
+  grid-column: span 3;
+}
+
+.f6 {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 640px) {
+  .f1,
+  .f2,
+  .f3 {
+    grid-column: 1 / -1;
+  }
+}

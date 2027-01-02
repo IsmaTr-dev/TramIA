@@ -1,4 +1,11 @@
-<mat-toolbar>TramIA</mat-toolbar>
-<main>
+<a class="saltar" href="#contenido" (click)="saltar($event, contenido)">Saltar al contenido</a>
+<header>
+  <div class="ancho">
+    <a class="marca" routerLink="/expedientes">
+      TramIA <span>Tramitación de expedientes asistida con IA</span>
+    </a>
+  </div>
+</header>
+<main class="ancho" id="contenido" tabindex="-1" #contenido>
   <router-outlet />
 </main>

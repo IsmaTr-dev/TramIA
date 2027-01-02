@@ -53,6 +53,10 @@ El navegador no guarda claves: las añade el proxy. Por eso quien pueda abrir el
 
 **Procedimiento inicial (datos semilla con Flyway):** Solicitud → Valoración → Resolución → Cierre.
 
+## Interfaz
+
+Todas las pantallas siguen la [guía de estilo](estilo.md).
+
 ## API de `expedientes-service`
 
 - `GET /expedientes` (filtros y paginación), `GET /expedientes/{id}`, `POST /expedientes` (datos y ficheros juntos)
@@ -101,10 +105,11 @@ PDF guardado → clasificación y extracción con salida estructurada → valida
 ```
 expedientes-service/  ia-service/  mcp-server/  frontend/
 contrato/             OpenAPI de expedientes-service
-scripts/              comprobaciones y generación de clientes
+scripts/              comprobaciones, generación de clientes y pruebas de extremo a extremo
 evals/                casos sintéticos (PDF + JSON esperado) y resultados
 docs/plan.md          este documento
 docs/bloques/         plan concreto de cada bloque
+docs/estilo.md        guía de estilo de la interfaz; bocetos en docs/bocetos/
 docs/adr/             decisiones: servicios, tools frente a MCP, Java y Python, Messages API frente a Agent SDK, aprobación con `defer`, claves por módulo
 docs/certificacion.md dominio de la guía → dónde se demuestra en el código
 CLAUDE.md  docker-compose.yml  .env.example  .github/workflows/ci.yml
@@ -129,7 +134,7 @@ Se hacen en orden, con una sesión nueva por bloque y tests primero.
 | 1 | [Prueba de `defer` (código desechable, con coste)](bloques/01-prueba-defer.md) | Una aprobación sobrevive a un reinicio | Hecho |
 | 2 | [Dominio: modelo, fases, transiciones y auditoría](bloques/02-dominio.md) | Los tests impiden avanzar si falta algo | Hecho |
 | 3 | [API REST, claves de acceso, documentos y OpenAPI](bloques/03-api.md) | Se tramita un expediente entero por API | Hecho |
-| 4 | [Angular: buscador y alta manual](bloques/04-angular-buscador-alta.md) | Se crea y se encuentra un expediente | Pendiente |
+| 4 | [Angular: buscador y alta manual](bloques/04-angular-buscador-alta.md) | Se crea y se encuentra un expediente | Hecho |
 | 5 | [Angular: escritorio de tramitación](bloques/05-angular-escritorio.md) | Se llega al cierre a mano | Pendiente |
 | 6 | [Alta desde PDF y primeras evals](bloques/06-alta-desde-pdf.md) | Un PDF acaba en un alta revisada | Pendiente |
 | 7 | [`mcp-server`](bloques/07-mcp-server.md) | Se consultan expedientes desde Claude Code | Pendiente |

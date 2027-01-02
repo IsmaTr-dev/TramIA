@@ -1,0 +1,75 @@
+@for (campo of campos(); track campo.nombre) {
+  @let arbolDelCampo = de(campo.nombre);
+  @let estado = arbolDelCampo();
+  @let id = 'datos-' + campo.nombre;
+  @if (!estado.hidden()) {
+    <div
+      class="campo"
+      [class]="campo.control === 'texto' || campo.control === 'area' ? 'f6' : 'f2'"
+    >
+      <label [for]="id" [id]="id + '-etiqueta'">
+        {{ campo.etiqueta }}
+        @if (estado.required()) {
+          <span class="asterisco" aria-hidden="true">*</span>
+        }
+        @if (!campo.obligatorio && !campo.obligatorioSi.length) {
+          <small>(opcional)</small>
+        }
+      </label>
+      @if (campo.control === 'fecha') {
+        <app-campo-fecha [idControl]="id" [formField]="arbolDelCampo" />
+      } @else {
+        <mat-form-field [class.importe]="campo.control === 'importe'">
+          @switch (campo.control) {
+            @case ('area') {
+              <textarea matInput rows="5" [id]="id" [formField]="arbolDelCampo"></textarea>
+            }
+            @case ('lista') {
+              <mat-select
+                placeholder="Elige una opción"
+                [id]="id"
+                [aria-labelledby]="id + '-etiqueta'"
+                [formField]="arbolDelCampo"
+              >
+                @if (!campo.obligatorio && !campo.obligatorioSi.length) {
+                  <mat-option value="">Sin elegir</mat-option>
+                }
+                @for (opcion of campo.opciones; track opcion.valor) {
+                  <mat-option [value]="opcion.valor">{{ opcion.etiqueta }}</mat-option>
+                }
+              </mat-select>
+            }
+            @case ('importe') {
+              <input
+                matInput
+                inputmode="decimal"
+                autocomplete="off"
+                [id]="id"
+                [formField]="arbolDelCampo"
+              />
+            }
+            @case ('entero') {
+              <input
+                matInput
+                inputmode="numeric"
+                autocomplete="off"
+                [id]="id"
+                [formField]="arbolDelCampo"
+              />
+            }
+            @default {
+              <input matInput autocomplete="off" [id]="id" [formField]="arbolDelCampo" />
+            }
+          }
+          @if (campo.control === 'importe') {
+            <span matTextSuffix>€</span>
+          }
+          <mat-error>{{ estado.errors() | mensaje }}</mat-error>
+        </mat-form-field>
+      }
+      @if (campo.maximoLargo) {
+        <p class="nota">{{ largo(estado.value()) }} de {{ campo.maximoLargo }}</p>
+      }
+    </div>
+  }
+}

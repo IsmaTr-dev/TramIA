@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expedientes · TramIA (boceto)</title>
+<link rel="stylesheet" href="font.css">
+<style>
+:root{
+  --indigo:#21295c;--navy:#1b3b6f;--baltic:#065a82;--cerulean:#1c7293;--powder:#9eb3c2;
+  --amber:#f0c808;--papaya:#fff1d0;
+  --error:#b3261e;--ok:#1e6b45;--field:#5f7d93;
+  --page:#f2f5f7;--sheet:#fff;--line:#d6e0e7;--hover:#eef4f7;--soft:#47566e;
+  --r:4px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--indigo);font:400 15px/1.5 "Instrument Sans",system-ui,sans-serif;letter-spacing:var(--taste-gap-instrumentsans)}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+:focus-visible{outline:3px solid var(--cerulean);outline-offset:2px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--sheet);padding:8px 12px;z-index:2}
+.skip:focus{left:8px}
+.wrap{width:100%;max-width:1200px;margin-inline:auto;padding-inline:32px}
+header{background:var(--indigo);color:#fff}
+header .wrap{display:flex;align-items:stretch;min-height:60px}
+.brand{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:600;color:#fff;text-decoration:none}
+.brand span{font-size:13px;font-weight:400;color:var(--powder);border-left:1px solid #ffffff40;padding-left:12px}
+header :focus-visible{outline-color:var(--amber);outline-offset:-3px}
+main{padding-block:28px 40px;min-height:70vh}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+h1{margin:0;font-size:28px;font-weight:600;line-height:1.2}
+h2{margin:0;font-size:17px;font-weight:600}
+.ts-button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 18px;border:1px solid var(--baltic);border-radius:var(--r);background:var(--baltic);color:#fff;font-weight:600;cursor:pointer}
+.ts-button:hover{background:var(--navy);border-color:var(--navy)}
+.ts-button.second{background:var(--sheet);color:var(--baltic)}
+.ts-button.second:hover{background:var(--hover);color:var(--navy)}
+.ts-button.small{padding:0 14px;font-size:14px}
+.ts-button:disabled{background:var(--sheet);color:var(--soft);border-color:var(--line);cursor:default}
+.link{background:none;border:0;padding:0 4px;min-height:40px;color:var(--cerulean);text-decoration:underline;cursor:pointer}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:6px}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+label small{font-weight:400;color:var(--soft);font-size:13px}
+input,select,textarea{width:100%;min-height:40px;padding:8px 10px;background:var(--sheet);border:1px solid var(--field);border-radius:var(--r)}
+input[type=file]{padding:6px}
+textarea{min-height:110px;resize:vertical}
+.hint{font-size:13px;color:var(--soft);margin:4px 0 0}
+.err{font-size:13px;color:var(--error);margin:4px 0 0;font-weight:600}
+.err:empty{display:none}
+[aria-invalid=true]{border:2px solid var(--error)}
+.filters{display:grid;grid-template-columns:1.2fr 1fr 1.5fr 1fr auto;gap:12px;align-items:end;padding:16px}
+.filters .go{display:flex;gap:8px;align-items:center}
+.count{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:baseline;margin:20px 0 8px}
+.count strong{font-size:16px}
+.count span{font-size:13px;color:var(--soft)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;font-weight:600;padding:12px 16px;border-bottom:2px solid var(--powder);background:#f8fafb}
+td{padding:11px 16px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+tbody tr:hover{background:var(--hover)}
+td.num{font-weight:600;white-space:nowrap}
+td.num a{display:inline-block;padding:4px 0;color:var(--cerulean);text-underline-offset:3px}
+td.num a:hover{color:var(--navy);text-decoration-thickness:2px}
+tr.new{background:var(--papaya)}
+.phase{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.steps{display:inline-flex;gap:2px}
+.steps i{width:10px;height:6px;background:#d3dfe7}
+.steps i.on{background:var(--baltic)}
+.empty{padding:40px 16px;text-align:center}
+.pager{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;align-items:center;padding:10px 16px;font-size:13px}
+.pager select{width:auto}
+.notice{background:var(--papaya);border:1px solid var(--amber);border-radius:var(--r);padding:12px 16px;margin-bottom:16px}
+.back{display:inline-block;color:var(--cerulean);margin-bottom:8px;background:none;border:0;padding:4px 0;text-decoration:underline;cursor:pointer}
+.part{display:grid;grid-template-columns:230px minmax(0,1fr);gap:32px;padding:24px;border-bottom:1px solid var(--line)}
+.part p{margin:6px 0 0;font-size:13px;color:var(--soft)}
+.fields{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px 12px;align-content:start}
+.f1{grid-column:span 1}.f2{grid-column:span 2}.f3{grid-column:span 3}.f4{grid-column:span 4}.f6{grid-column:1/-1}
+.money{position:relative}
+.money::after{content:"€";position:absolute;right:12px;top:8px;color:var(--soft)}
+.money input{text-align:right;padding-right:30px;font-variant-numeric:tabular-nums}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:16px 24px;background:#f8fafb;border-radius:0 0 6px 6px}
+.summary{border:2px solid var(--error);border-radius:var(--r);background:var(--sheet);padding:16px 20px;margin-bottom:16px}
+.summary ul{margin:8px 0 0;padding-left:18px}
+.summary a{color:var(--error)}
+.discard{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--papaya);border:1px solid var(--amber);border-radius:var(--r);padding:10px 16px;margin-bottom:16px}
+footer{font-size:13px;color:var(--soft);padding-block:0 32px}
+@media (max-width:900px){
+  .filters{grid-template-columns:1fr 1fr}
+  .filters .go{grid-column:1/-1}
+  .part{grid-template-columns:1fr;gap:16px}
+}
+@media (max-width:640px){
+  .wrap{padding-inline:16px}
+  header .wrap{min-height:52px}
+  .brand{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding-block:8px;line-height:1.3}
+  .brand span{border:0;padding:0}
+  .filters{grid-template-columns:1fr}
+  thead{position:absolute;left:-999px}
+  table,tbody,tr,td{display:block}
+  tr{padding:10px 16px;border-bottom:1px solid var(--line)}
+  td{border:0;padding:2px 0;display:flex;justify-content:space-between;gap:12px;text-align:right}
+  td::before{content:attr(data-l);color:var(--soft);font-size:13px;font-weight:400;text-align:left}
+  .fields .f1,.fields .f2,.fields .f3,.fields .f4{grid-column:1/-1}
+  .part{padding:20px 16px}
+  .actions{padding:16px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header><div class="wrap">
+  <a class="brand" href="#main" id="home">TramIA <span>Tramitación de expedientes asistida con IA</span></a>
+</div></header>
+
+<main class="wrap" id="main">
+
+<section id="vList">
+  <div class="head">
+    <h1 tabindex="-1">Expedientes</h1>
+    <button class="ts-button" id="btnNew" type="button">Nuevo expediente</button>
+  </div>
+  <div class="notice" id="notice" role="status" hidden></div>
+  <form class="sheet filters" id="search" novalidate>
+    <div><label for="qNum">Número</label><input id="qNum" placeholder="SUB-2027-000001" autocomplete="off"></div>
+    <div><label for="qNif">NIF o NIE</label><input id="qNif" autocomplete="off"></div>
+    <div><label for="qName">Nombre o apellidos</label><input id="qName" autocomplete="off"></div>
+    <div><label for="qPhase">Fase</label><select id="qPhase"><option value="">Todas</option><option>Solicitud</option><option>Valoración</option><option>Resolución</option><option>Cierre</option></select></div>
+    <div class="go"><button class="ts-button second" type="submit">Buscar</button><button class="link" type="button" id="clear">Quitar filtros</button></div>
+  </form>
+  <div class="count"><strong id="total" aria-live="polite"></strong><span>Los más recientes primero</span></div>
+  <div class="sheet">
+    <table id="table">
+      <thead><tr><th scope="col">Número</th><th scope="col">Interesado</th><th scope="col">NIF</th><th scope="col">Fase</th><th scope="col">Fecha de alta</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden><h2>Ningún expediente cumple estos filtros</h2><p class="hint">El número y el NIF tienen que estar completos.</p><button class="ts-button second" type="button" id="clear2">Quitar filtros</button></div>
+    <div class="pager" id="pager">
+      <label for="size" style="margin:0;font-weight:400">Por página</label>
+      <select id="size"><option>20</option><option>50</option><option>100</option></select>
+      <span id="range"></span>
+      <button class="ts-button second" type="button" id="prev">Anterior</button>
+      <button class="ts-button second" type="button" id="next">Siguiente</button>
+    </div>
+  </div>
+</section>
+
+<section id="vNew" hidden>
+  <button class="back" type="button" id="back">Volver a expedientes</button>
+  <div class="head"><h1 tabindex="-1">Nuevo expediente de subvención</h1></div>
+  <div class="discard" id="discard" role="alert" hidden><span>Hay datos sin guardar.</span><button class="ts-button second" type="button" id="stay">Seguir editando</button><button class="link" type="button" id="drop">Descartar</button></div>
+  <div class="summary" id="summary" tabindex="-1" role="alert" hidden><h2></h2><ul></ul></div>
+  <form class="sheet" id="alta" novalidate>
+    <div class="part">
+      <div><h2>Interesado</h2><p>La persona que solicita la subvención.</p></div>
+      <div class="fields">
+        <div class="f2"><label for="nif">NIF o NIE</label><input id="nif" autocomplete="off"><p class="err"></p></div>
+        <div class="f2"><label for="nombre">Nombre</label><input id="nombre" autocomplete="off"><p class="err"></p></div>
+        <div class="f2"><label for="apellidos">Apellidos</label><input id="apellidos" autocomplete="off"><p class="err"></p></div>
+        <div class="f2"><label for="sexo">Sexo</label><select id="sexo"><option value="">Elige una opción</option><option>Hombre</option><option>Mujer</option></select><p class="err"></p></div>
+        <div class="f2"><label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="off"><p class="err"></p></div>
+        <div class="f2"><label for="telefono">Teléfono <small>(opcional)</small></label><input id="telefono" inputmode="tel" autocomplete="off"><p class="err"></p></div>
+        <div class="f2"><label for="provincia">Provincia</label><select id="provincia"><option value="">Elige una provincia</option></select><p class="err"></p></div>
+        <div class="f2"><label for="municipio">Municipio</label><input id="municipio" autocomplete="off"><p class="err"></p></div>
+        <div class="f2"><label for="cp">Código postal</label><input id="cp" inputmode="numeric" autocomplete="off"><p class="err"></p></div>
+        <div class="f3"><label for="calle">Calle</label><input id="calle" autocomplete="off"><p class="err"></p></div>
+        <div class="f1"><label for="numero">Número</label><input id="numero" autocomplete="off"><p class="err"></p></div>
+        <div class="f1"><label for="piso">Piso <small>(opc.)</small></label><input id="piso" autocomplete="off"><p class="err"></p></div>
+        <div class="f1"><label for="letra">Letra <small>(opc.)</small></label><input id="letra" autocomplete="off"><p class="err"></p></div>
+      </div>
+    </div>
+    <div class="part">
+      <div><h2>Solicitud</h2><p>El proyecto y el importe que se pide.</p></div>
+      <div class="fields">
+        <div class="f6"><label for="titulo">Título del proyecto</label><input id="titulo" autocomplete="off" data-max="200"><p class="hint" data-count="titulo">0 de 200</p><p class="err"></p></div>
+        <div class="f6"><label for="descripcion">Descripción</label><textarea id="descripcion" data-max="4000"></textarea><p class="hint" data-count="descripcion">0 de 4000</p><p class="err"></p></div>
+        <div class="f2"><label for="presupuesto">Presupuesto total</label><div class="money"><input id="presupuesto" inputmode="decimal" autocomplete="off"></div><p class="err"></p></div>
+        <div class="f2"><label for="importe">Importe solicitado</label><div class="money"><input id="importe" inputmode="decimal" autocomplete="off"></div><p class="err"></p></div>
+        <div class="f2"><label for="inicio">Fecha de inicio prevista</label><input id="inicio" type="date"><p class="err"></p></div>
+      </div>
+    </div>
+    <div class="part">
+      <div><h2>Documentos</h2><p>Solo PDF, 10 MB como máximo cada uno.</p></div>
+      <div class="fields">
+        <div class="f3"><label for="doc1">Solicitud firmada</label><input id="doc1" type="file" accept="application/pdf"><p class="err"></p></div>
+        <div class="f3"><label for="doc2">Memoria del proyecto <small>(opcional)</small></label><input id="doc2" type="file" accept="application/pdf"><p class="err"></p></div>
+      </div>
+    </div>
+    <div class="actions"><button class="ts-button" type="submit">Crear expediente</button><button class="ts-button second small" type="button" id="cancel">Cancelar</button></div>
+  </form>
+</section>
+
+<section id="vCase" hidden>
+  <button class="back" type="button" id="backCase">Volver a expedientes</button>
+  <div class="head"><h1 tabindex="-1">Escritorio de tramitación</h1></div>
+  <div class="sheet empty">TBA</div>
+</section>
+</main>
+<footer class="wrap">Boceto con datos de ejemplo. Nada se envía ni se guarda.</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const LETTERS='TRWAGMYFPDXBNJZSQVHLCKE';
+const PHASES=['Solicitud','Valoración','Resolución','Cierre'];
+const PROVINCES='15 A Coruña|02 Albacete|03 Alicante/Alacant|04 Almería|01 Araba/Álava|33 Asturias|05 Ávila|06 Badajoz|08 Barcelona|48 Bizkaia|09 Burgos|10 Cáceres|11 Cádiz|39 Cantabria|12 Castellón/Castelló|51 Ceuta|13 Ciudad Real|14 Córdoba|16 Cuenca|20 Gipuzkoa|17 Girona|18 Granada|19 Guadalajara|21 Huelva|22 Huesca|07 Illes Balears|23 Jaén|26 La Rioja|35 Las Palmas|24 León|25 Lleida|27 Lugo|28 Madrid|29 Málaga|52 Melilla|30 Murcia|31 Navarra|32 Ourense|34 Palencia|36 Pontevedra|37 Salamanca|38 Santa Cruz de Tenerife|40 Segovia|41 Sevilla|42 Soria|43 Tarragona|44 Teruel|45 Toledo|46 Valencia/València|47 Valladolid|49 Zamora|50 Zaragoza'.split('|');
+PROVINCES.forEach(p=>$('provincia').add(new Option(p.slice(3),p.slice(0,2))));
+const names=['Muñoz Pérez, Ana','García Ruiz, Luis','Soler Vidal, Marta','Ortiz León, Pablo','Navarro Gil, Elena','Iglesias Mora, Javier','Campos Rey, Lucía','Herrera Sanz, Diego','Fuentes Marín, Nuria','Cano Prieto, Sergio','Benítez Cruz, Rocío','Lozano Vega, Andrés','Duran Pons, Laia','Peña Ríos, Carmen','Vidal Costa, Marc','Romero Nieto, Irene','Gallego Paz, Óscar','Serrano Blanco, Alba','Molina Crespo, Hugo','Santos Arias, Paula','Ibáñez Roca, Víctor','Pastor Lara, Sara','Núñez Bravo, Iván'];
+let data=names.map((n,i)=>{const dni=10000000+((i*3917+1234)%80000000);return{num:'SUB-2027-'+String(23-i).padStart(6,'0'),name:n,nif:dni+LETTERS[dni%23],phase:[0,0,1,0,2,1,3,1,2,3][i%10],date:i<12?'02/01/2027':'01/01/2027'}});
+let seq=23,page=0,filter={num:'',nif:'',name:'',phase:''},newNum='';
+const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const cleanNif=s=>s.replace(/[\s.\-]/g,'').toUpperCase();
+
+function cell(label,content,cls){const td=document.createElement('td');td.dataset.l=label;if(cls)td.className=cls;td.append(content);return td}
+function render(){
+  const size=+$('size').value;
+  const words=plain(filter.name).split(/[\s,]+/).filter(Boolean);
+  const found=data.filter(d=>(!filter.num||d.num===filter.num.trim().toUpperCase())&&(!filter.nif||d.nif===cleanNif(filter.nif))&&words.every(w=>plain(d.name).includes(w))&&(!filter.phase||PHASES[d.phase]===filter.phase));
+  page=Math.max(0,Math.min(page,Math.ceil(found.length/size)-1));
+  const shown=found.slice(page*size,(page+1)*size);
+  $('rows').replaceChildren(...shown.map(d=>{
+    const tr=document.createElement('tr');if(d.num===newNum)tr.className='new';
+    const ph=document.createElement('span');ph.className='phase';
+    const st=document.createElement('span');st.className='steps';st.setAttribute('aria-hidden','true');
+    PHASES.forEach((_,i)=>{const b=document.createElement('i');if(i<=d.phase)b.className='on';st.append(b)});
+    ph.append(st,PHASES[d.phase]);
+    const a=document.createElement('a');a.href='#expediente/'+d.num;a.textContent=d.num;
+    tr.append(cell('Número',a,'num'),cell('Interesado',d.name),cell('NIF',d.nif),cell('Fase',ph),cell('Fecha de alta',d.date));
+    return tr}));
+  $('total').textContent=found.length===1?'1 expediente':found.length+' expedientes';
+  $('table').hidden=$('pager').hidden=!found.length;
+  $('empty').hidden=!!found.length;
+  $('range').textContent=(page*size+1)+'–'+(page*size+shown.length)+' de '+found.length;
+  $('prev').disabled=!page;$('next').disabled=(page+1)*size>=found.length;
+}
+function readFilters(){filter={num:$('qNum').value,nif:$('qNif').value,name:$('qName').value,phase:$('qPhase').value};page=0}
+function clearFilters(){$('search').reset();readFilters();$('notice').hidden=true;newNum='';render()}
+function show(view,focus=true){
+  for(const v of ['vList','vNew','vCase'])$(v).hidden=v!==view;
+  document.title=({vList:'Expedientes',vNew:'Nuevo expediente',vCase:'Escritorio de tramitación'})[view]+' · TramIA (boceto)';
+  if(focus)$(view).querySelector('h1').focus();
+  scrollTo(0,0);
+}
+let opened='',fromList=false;
+function route(){
+  const m=location.hash.match(/^#expediente\/(.+)$/);
+  if(m){opened=m[1];show('vCase');return}
+  if($('vCase').hidden)return;
+  show('vList',false);
+  const link=$('rows').querySelector('a[href="#expediente/'+opened+'"]');
+  (link||$('vList').querySelector('h1')).focus();
+}
+addEventListener('hashchange',route);
+$('rows').addEventListener('click',e=>{if(e.target.closest('a'))fromList=true});
+$('backCase').onclick=()=>{if(fromList){fromList=false;history.back()}else{history.replaceState(null,'',location.pathname);route()}};
+$('search').onsubmit=e=>{e.preventDefault();readFilters();$('notice').hidden=true;render()};
+$('clear').onclick=$('clear2').onclick=clearFilters;
+$('size').onchange=()=>{page=0;render()};
+$('prev').onclick=()=>{page--;render()};
+$('next').onclick=()=>{page++;render()};
+$('home').onclick=e=>{e.preventDefault();if(!$('vNew').hidden)leave();else if(!$('vCase').hidden)$('backCase').click()};
+$('btnNew').onclick=()=>show('vNew');
+
+const inputs=[...$('alta').querySelectorAll('input,select,textarea')];
+const dirty=()=>inputs.some(i=>i.value);
+const errorOf=i=>i.closest('[class^=f]').querySelector('.err');
+function reset(){$('alta').reset();inputs.forEach(i=>{i.removeAttribute('aria-invalid');errorOf(i).textContent=''});document.querySelectorAll('[data-count]').forEach(c=>c.textContent='0 de '+$(c.dataset.count).dataset.max);$('summary').hidden=$('discard').hidden=true}
+function leave(){if(dirty()){$('discard').hidden=false;$('stay').focus()}else{reset();show('vList')}}
+$('back').onclick=$('cancel').onclick=leave;
+$('stay').onclick=()=>{$('discard').hidden=true;$('nif').focus()};
+$('drop').onclick=()=>{reset();show('vList')};
+inputs.forEach(i=>{
+  i.addEventListener('input',()=>{i.removeAttribute('aria-invalid');i.removeAttribute('aria-describedby');errorOf(i).textContent='';
+    const c=document.querySelector('[data-count="'+i.id+'"]');if(c)c.textContent=i.value.length+' de '+i.dataset.max});
+});
+function amount(s){
+  s=s.trim();
+  if(!/^(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/.test(s))return null;
+  const n=Number(s.replace(/\./g,'').replace(',','.'));
+  return n>0&&n<1e13?n:null;
+}
+async function check(){
+  const found=[];
+  const fail=(id,msg)=>found.push([id,msg]);
+  const val=id=>$(id).value.trim();
+  const need={nif:'el NIF o NIE',nombre:'el nombre',apellidos:'los apellidos',sexo:'el sexo',email:'el correo electrónico',calle:'la calle',numero:'el número',cp:'el código postal',municipio:'el municipio',provincia:'la provincia',titulo:'el título del proyecto',descripcion:'la descripción',presupuesto:'el presupuesto total',importe:'el importe solicitado',inicio:'la fecha de inicio'};
+  for(const id in need)if(!val(id))fail(id,'Indica '+need[id]);
+  const nif=cleanNif(val('nif'));
+  if(nif){const m=nif.match(/^([XYZ]\d{7}|\d{8})([A-Z])$/);if(!m||LETTERS[m[1].replace(/^[XYZ]/,c=>'XYZ'.indexOf(c))%23]!==m[2])fail('nif','Revisa el NIF: el formato o la letra no son válidos')}
+  if(val('email')&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val('email')))fail('email','Escribe un correo como nombre@dominio.es');
+  const tel=val('telefono').replace(/[\s.\-]/g,'');
+  if(tel&&!/^\d{9}$/.test(tel))fail('telefono','El teléfono tiene 9 cifras');
+  if(val('cp')){if(!/^\d{5}$/.test(val('cp')))fail('cp','El código postal tiene 5 cifras');else if(val('provincia')&&!val('cp').startsWith(val('provincia')))fail('cp','No corresponde a la provincia elegida')}
+  for(const id of ['titulo','descripcion'])if($(id).value.length>+$(id).dataset.max)fail(id,'Acorta el texto hasta '+$(id).dataset.max+' caracteres');
+  const total=amount(val('presupuesto')),asked=amount(val('importe'));
+  for(const [id,n] of [['presupuesto',total],['importe',asked]])if(val(id)&&n===null)fail(id,'Escribe un importe mayor que cero, como 1.234,56');
+  if(total&&asked&&asked>total)fail('importe','No puede superar el presupuesto total');
+  for(const id of ['doc1','doc2']){
+    const f=$(id).files[0];
+    if(!f){if(id==='doc1')fail(id,'Adjunta la solicitud firmada');continue}
+    if(await f.slice(0,5).text()!=='%PDF-')fail(id,'Este fichero no es un PDF');
+    else if(f.size>10*1024*1024)fail(id,'Este fichero supera los 10 MB');
+  }
+  return found.sort((a,b)=>inputs.indexOf($(a[0]))-inputs.indexOf($(b[0])));
+}
+$('alta').onsubmit=async e=>{
+  e.preventDefault();
+  inputs.forEach(i=>{i.removeAttribute('aria-invalid');errorOf(i).textContent=''});
+  const found=await check();
+  const box=$('summary');box.hidden=!found.length;
+  if(found.length){
+    box.querySelector('h2').textContent=found.length===1?'Revisa 1 campo':'Revisa '+found.length+' campos';
+    box.querySelector('ul').replaceChildren(...found.map(([id,msg])=>{
+      const i=$(id),p=errorOf(i);p.id=id+'-err';p.textContent=msg;i.setAttribute('aria-invalid','true');i.setAttribute('aria-describedby',p.id);
+      const li=document.createElement('li'),a=document.createElement('a');a.href='#'+id;a.textContent=/^(Indica|Adjunta)/.test(msg)?msg:$('alta').querySelector('label[for='+id+']').firstChild.textContent.trim()+': '+msg;
+      a.onclick=ev=>{ev.preventDefault();i.focus()};li.append(a);return li}));
+    box.focus();return;
+  }
+  newNum='SUB-2027-'+String(++seq).padStart(6,'0');
+  data.unshift({num:newNum,name:$('apellidos').value.trim()+', '+$('nombre').value.trim(),nif:cleanNif($('nif').value),phase:0,date:new Date().toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'})});
+  reset();$('search').reset();$('qNum').value=newNum;readFilters();render();
+  $('notice').textContent='Expediente '+newNum+' creado.';$('notice').hidden=false;
+  show('vList');
+};
+addEventListener('beforeunload',e=>{if(!$('vNew').hidden&&dirty())e.preventDefault()});
+render();
+route();
+</script>
+</body>
+</html>
