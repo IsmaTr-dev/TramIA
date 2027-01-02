@@ -49,6 +49,6 @@ public class Requisitos {
             .toList();
     var documentos =
         tipos.findByIdIn(sinAportar).stream().map(TipoDocumento::getCodigo).sorted().toList();
-    return new Pendientes(campos, documentos);
+    return new Pendientes(campos.stream().map(fallo -> fallo.en("datos")).toList(), documentos);
   }
 }

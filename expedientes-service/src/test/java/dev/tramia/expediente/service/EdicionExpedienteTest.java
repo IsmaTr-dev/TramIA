@@ -74,7 +74,9 @@ class EdicionExpedienteTest extends DominioTest {
                 ediciones.guardarFormulario(
                     id, "SOLICITUD", 0, Map.of("fechaInicioPrevista", "mañana"), ANA, clave()));
 
-    assertThat(error.campos()).extracting(Fallo::campo).containsExactly("fechaInicioPrevista");
+    assertThat(error.campos())
+        .extracting(Fallo::campo)
+        .containsExactly("datos.fechaInicioPrevista");
     assertThat(datos()).contains("Huerto urbano");
   }
 

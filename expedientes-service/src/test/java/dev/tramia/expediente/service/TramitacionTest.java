@@ -91,7 +91,7 @@ class TramitacionTest extends DominioTest {
     assertThat(pendientes.getFirst().faseDestino()).isEqualTo("RESOLUCION");
     assertThat(pendientes.getFirst().campos())
         .extracting(Fallo::campo)
-        .containsExactlyInAnyOrder("puntuacion", "informe", "propuesta");
+        .containsExactlyInAnyOrder("datos.puntuacion", "datos.informe", "datos.propuesta");
     assertThat(pendientes.getFirst().documentos()).containsExactly("INFORME_VALORACION");
     assertThat(error.campos()).isEqualTo(pendientes.getFirst().campos());
     assertThat(error.documentos()).isEqualTo(pendientes.getFirst().documentos());
@@ -163,7 +163,7 @@ class TramitacionTest extends DominioTest {
             CodigoError.FORMULARIO_NO_VALIDO,
             () -> guardar("RESOLUCION", Map.of("importeConcedido", 9000)));
 
-    assertThat(error.campos()).extracting(Fallo::campo).containsExactly("importeConcedido");
+    assertThat(error.campos()).extracting(Fallo::campo).containsExactly("datos.importeConcedido");
   }
 
   @Test

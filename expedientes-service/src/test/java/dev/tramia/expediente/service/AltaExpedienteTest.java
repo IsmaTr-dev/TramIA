@@ -113,7 +113,7 @@ class AltaExpedienteTest extends DominioTest {
 
     assertThat(error.campos())
         .extracting(Fallo::campo)
-        .containsExactlyInAnyOrder("titulo", "descripcion");
+        .containsExactlyInAnyOrder("datos.titulo", "datos.descripcion");
   }
 
   @Test
@@ -122,7 +122,7 @@ class AltaExpedienteTest extends DominioTest {
 
     var error = error(CodigoError.DATOS_NO_VALIDOS, () -> altas.crear(base, ANA, clave()));
 
-    assertThat(error.campos()).extracting(Fallo::campo).containsExactly("provinciaId");
+    assertThat(error.campos()).extracting(Fallo::campo).containsExactly("interesado.provinciaId");
   }
 
   @Test
@@ -133,7 +133,7 @@ class AltaExpedienteTest extends DominioTest {
     var error =
         error(CodigoError.FORMULARIO_NO_VALIDO, () -> altas.crear(altaCon(datos), ANA, clave()));
 
-    assertThat(error.campos()).extracting(Fallo::campo).containsExactly("importeSolicitado");
+    assertThat(error.campos()).extracting(Fallo::campo).containsExactly("datos.importeSolicitado");
   }
 
   @Test

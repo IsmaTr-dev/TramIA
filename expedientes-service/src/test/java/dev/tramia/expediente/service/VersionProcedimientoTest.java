@@ -46,7 +46,7 @@ class VersionProcedimientoTest extends DominioTest {
     var error =
         error(CodigoError.REQUISITOS_PENDIENTES, () -> altas.crear(sinNada(codigo), ANA, clave()));
 
-    assertThat(error.campos()).extracting(Fallo::campo).containsExactly("titulo");
+    assertThat(error.campos()).extracting(Fallo::campo).containsExactly("datos.titulo");
     assertThat(error.documentos()).isEmpty();
   }
 
