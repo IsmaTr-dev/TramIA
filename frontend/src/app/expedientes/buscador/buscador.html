@@ -150,7 +150,6 @@
     <div class="hoja vacio">
       @if (hayFiltros()) {
         <h2>Ningún expediente cumple estos filtros</h2>
-        <p class="nota">El número y el NIF tienen que estar completos.</p>
         <button matButton="outlined" type="button" (click)="quitarFiltros()">Quitar filtros</button>
       } @else {
         <h2>Todavía no hay expedientes</h2>

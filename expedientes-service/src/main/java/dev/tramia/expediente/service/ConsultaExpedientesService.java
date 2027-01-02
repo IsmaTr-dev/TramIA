@@ -55,7 +55,8 @@ public class ConsultaExpedientesService {
     var condiciones = new ArrayList<String>();
     var valores = new LinkedHashMap<String, Object>();
     if (hay(filtro.numero())) {
-      condiciones.add("e.numero = :numero");
+      // Vale un trozo, como el año: con strpos no hay comodines
+      condiciones.add("strpos(e.numero, :numero) > 0");
       valores.put("numero", filtro.numero().strip().toUpperCase());
     }
     if (hay(filtro.nif())) {

@@ -64,3 +64,14 @@ test('el buscador cabe a lo ancho, del móvil al escritorio', async ({ page }) =
     expect(sobra, `a ${width} px`).toBe(0);
   }
 });
+
+test('se puede buscar por un trozo del número, como el año', async ({ page }) => {
+  const numero = await crearExpediente(page);
+  const anio = numero.slice(0, numero.lastIndexOf('-'));
+
+  await page.goto('/expedientes');
+  await campo(page, 'Número').fill(anio.toLowerCase());
+  await page.getByRole('button', { name: 'Buscar' }).click();
+
+  await expect(page.getByRole('link', { name: numero })).toBeVisible();
+});

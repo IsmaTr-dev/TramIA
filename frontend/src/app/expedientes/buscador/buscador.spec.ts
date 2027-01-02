@@ -7,7 +7,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideApi } from '../../api';
-import { elegir } from '../../pruebas';
+import { abrirLista, elegir } from '../../pruebas';
 import { MemoriaBuscador } from '../memoria';
 import { Buscador } from './buscador';
 
@@ -108,7 +108,16 @@ describe('Buscador', () => {
     const pedida = await responder([]);
 
     expect(pedida.params.get('page')).toBe('0');
-    expect(pedida.params.get('size')).toBe('20');
+    expect(pedida.params.get('size')).toBe('15');
+  });
+
+  it('enseña 15 expedientes por página y deja pedir 30, 50 o 100', async () => {
+    await abrir('/expedientes?size=20');
+    const pedida = await responder([expediente(1)], 200);
+    expect(pedida.params.get('size')).toBe('15');
+
+    const opciones = await abrirLista(pantalla().querySelector('#tamano')!, estable);
+    expect(opciones.map((o) => o.textContent!.trim())).toEqual(['15', '30', '50', '100']);
   });
 
   it('pinta cada expediente con su fase y un enlace en el número', async () => {
@@ -134,6 +143,8 @@ describe('Buscador', () => {
     await pulsar('Buscar');
     await responder([]);
     expect(texto()).toContain('Ningún expediente cumple estos filtros');
+    // El número vale a medias: no hay nada que pedir completo
+    expect(texto()).not.toContain('completos');
   });
 
   it('si la búsqueda falla lo dice y deja reintentar', async () => {

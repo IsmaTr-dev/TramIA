@@ -15,7 +15,7 @@ export interface Consulta {
 }
 
 export const SIN_FILTROS: Filtros = { numero: '', nif: '', nombre: '', fase: '' };
-export const TAMANOS = [20, 50, 100];
+export const TAMANOS = [15, 30, 50, 100];
 
 /** La URL la puede escribir cualquiera: lo que no valga se cambia por el valor por defecto. */
 export function leerConsulta(parametros: Params): Consulta {

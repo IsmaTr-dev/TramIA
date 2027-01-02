@@ -147,6 +147,22 @@ class ConsultasApiTest extends ApiTest {
   }
 
   @Test
+  void elNumeroSeBuscaTambienAMedias() {
+    var creado = crear("Trozo", "Zznumero", "12345678Z", pdf("n1 " + UUID.randomUUID()));
+    var numero = consultar("/expedientes/" + creado).json().path("numero").asString();
+    var delAnio = numero.substring(0, numero.lastIndexOf('-') + 1);
+    var secuencia = numero.substring(numero.lastIndexOf('-') + 1);
+
+    for (var trozo : List.of(numero, delAnio, delAnio.toLowerCase(), secuencia, " " + secuencia)) {
+      assertThat(ids(buscar("nombre=zznumero&numero=" + trozo))).as(trozo).containsExactly(creado);
+    }
+    // Sin comodines: lo que se escribe se busca tal cual
+    for (var trozo : List.of("SUB-1999", "%", "SUB_")) {
+      assertThat(ids(buscar("nombre=zznumero&numero=" + trozo))).as(trozo).isEmpty();
+    }
+  }
+
+  @Test
   void laBusquedaVaPorPaginas() {
     var primero = crear("Pagina", "Zzpagina", "12345678Z", pdf("p1 " + UUID.randomUUID()));
     var segundo = crear("Pagina", "Zzpagina", "12345678Z", pdf("p2 " + UUID.randomUUID()));

@@ -66,7 +66,7 @@ Etiquetas: Favorable y Desfavorable; Concedida y Denegada.
 - El texto se parte por espacios y comas. Cada palabra debe aparecer en nombre o apellidos, en cualquier orden.
 - `ñ` y `n` se consideran iguales, como las tildes.
 - El texto buscado se normaliza a Unicode NFC, para que una tilde pegada desde otro programa también coincida.
-- `numero` y `nif` siguen siendo exactos.
+- `nif` sigue siendo exacto. `numero` vale a medias: cualquier trozo, sin distinguir mayúsculas (`SUB-2027-` saca los de un año).
 
 ## Buscador
 
@@ -77,7 +77,7 @@ Etiquetas: Favorable y Desfavorable; Concedida y Denegada.
 - Siempre los más recientes primero: las columnas no se ordenan.
 - La fase lleva, además de su nombre, un indicador de cuatro pasos.
 - El número de cada expediente enlaza a su escritorio (ver abajo).
-- Tamaños de página: 20, 50 y 100.
+- Tamaños de página: 15 (por defecto), 30, 50 y 100. La API sigue dando 20 si no se le pide otro.
 
 | Caso | Qué hace |
 |---|---|
