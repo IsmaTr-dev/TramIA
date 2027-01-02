@@ -3,7 +3,10 @@
   @let estado = arbolDelCampo();
   @let id = 'datos-' + campo.nombre;
   @if (!estado.hidden()) {
-    <div class="campo" [class]="campo.control === 'texto' || campo.control === 'area' ? 'f6' : 'f2'">
+    <div
+      class="campo"
+      [class]="campo.control === 'texto' || campo.control === 'area' ? 'f6' : 'f2'"
+    >
       <label [for]="id">
         {{ campo.etiqueta }}
         @if (!campo.obligatorio && !campo.obligatorioSi.length) {
@@ -27,10 +30,22 @@
             </select>
           }
           @case ('importe') {
-            <input matInput inputmode="decimal" autocomplete="off" [id]="id" [formField]="arbolDelCampo" />
+            <input
+              matInput
+              inputmode="decimal"
+              autocomplete="off"
+              [id]="id"
+              [formField]="arbolDelCampo"
+            />
           }
           @case ('entero') {
-            <input matInput inputmode="numeric" autocomplete="off" [id]="id" [formField]="arbolDelCampo" />
+            <input
+              matInput
+              inputmode="numeric"
+              autocomplete="off"
+              [id]="id"
+              [formField]="arbolDelCampo"
+            />
           }
           @default {
             <input matInput autocomplete="off" [id]="id" [formField]="arbolDelCampo" />

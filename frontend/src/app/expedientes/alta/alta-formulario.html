@@ -1,0 +1,150 @@
+@if (preguntando()) {
+  <div class="aviso descartar" role="alert">
+    <span>
+      {{
+        enviando()
+          ? 'El alta se está enviando. Si sales, puede que se registre igualmente.'
+          : 'Hay datos sin guardar.'
+      }}
+    </span>
+    <button matButton="outlined" type="button" (click)="contestar(false)">Seguir editando</button>
+    <button class="enlace" type="button" (click)="contestar(true)">Descartar</button>
+  </div>
+}
+
+@if (noSePuede) {
+  <div class="hoja vacio" role="alert">{{ noSePuede }}</div>
+} @else {
+  @if (resumen().length) {
+    <div class="resumen" tabindex="-1" role="alert">
+      @if (registrada(); as nif) {
+        <p>
+          {{ resumen()[0].texto }}
+          <a routerLink="/expedientes" [queryParams]="{ nif }">Ver sus expedientes</a>
+        </p>
+      } @else {
+        <h2>
+          {{
+            resumen()[0].id
+              ? resumen().length === 1
+                ? 'Revisa 1 campo'
+                : 'Revisa ' + resumen().length + ' campos'
+              : 'No se ha creado el expediente'
+          }}
+        </h2>
+        <ul>
+          @for (aviso of resumen(); track $index) {
+            <li>
+              @if (aviso.id) {
+                <a [href]="'#' + aviso.id" (click)="irA(aviso.id, $event)">{{ aviso.texto }}</a>
+              } @else {
+                {{ aviso.texto }}
+              }
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+
+  <form class="hoja" novalidate (submit)="enviar($event)">
+    <div class="parte">
+      <div>
+        <h2>Interesado</h2>
+        <p class="nota">La persona que solicita la subvención.</p>
+      </div>
+      <div class="campos">
+        @for (campo of camposInteresado; track campo.nombre) {
+          @let arbol = delInteresado(campo.nombre);
+          <div class="campo" [class]="'f' + campo.ancho">
+            <label [for]="campo.nombre">
+              {{ campo.etiqueta }}
+              @if (!campo.falta) {
+                <small>{{ campo.ancho === 1 ? '(opc.)' : '(opcional)' }}</small>
+              }
+            </label>
+            <mat-form-field>
+              @if (campo.nombre === 'sexo' || campo.nombre === 'provinciaId') {
+                <select matNativeControl [id]="campo.nombre" [formField]="arbol">
+                  <option value="">
+                    {{ campo.nombre === 'sexo' ? 'Elige una opción' : 'Elige una provincia' }}
+                  </option>
+                  @if (campo.nombre === 'sexo') {
+                    @for (sexo of sexos; track sexo.valor) {
+                      <option [value]="sexo.valor">{{ sexo.etiqueta }}</option>
+                    }
+                  } @else {
+                    @for (provincia of provincias(); track provincia.id) {
+                      <option [value]="provincia.id">{{ provincia.nombre }}</option>
+                    }
+                  }
+                </select>
+              } @else {
+                <input
+                  matInput
+                  autocomplete="off"
+                  [id]="campo.nombre"
+                  [attr.inputmode]="campo.inputmode"
+                  [formField]="arbol"
+                />
+              }
+              <mat-error>{{ arbol().errors() | mensaje }}</mat-error>
+            </mat-form-field>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="parte">
+      <div>
+        <h2>Solicitud</h2>
+        <p class="nota">El proyecto y el importe que se pide.</p>
+      </div>
+      <div class="campos">
+        <app-formulario [campos]="campos" [arbol]="f.datos" />
+      </div>
+    </div>
+
+    <div class="parte">
+      <div>
+        <h2>Documentos</h2>
+        <p class="nota">Solo PDF, 10 MB como máximo cada uno.</p>
+      </div>
+      <div class="campos">
+        @for (hueco of huecos; track hueco.tipo) {
+          @let id = 'doc-' + hueco.tipo;
+          @let fallo = fallos()[hueco.tipo];
+          <div class="campo f3">
+            <label [for]="id">
+              {{ hueco.nombre }}
+              @if (!hueco.obligatorio) {
+                <small>(opcional)</small>
+              }
+            </label>
+            <input
+              class="fichero"
+              type="file"
+              accept="application/pdf"
+              [id]="id"
+              [attr.aria-invalid]="!!fallo"
+              [attr.aria-describedby]="fallo ? id + '-fallo' : null"
+              (change)="elegir(hueco, $event)"
+            />
+            @if (fallo) {
+              <p class="fallo" [id]="id + '-fallo'">{{ fallo }}</p>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="acciones">
+      <button matButton="filled" type="submit" disabledInteractive [disabled]="enviando()">
+        Crear expediente
+      </button>
+      <button matButton="outlined" class="cancelar" type="button" (click)="cancelar()">
+        Cancelar
+      </button>
+    </div>
+  </form>
+}
