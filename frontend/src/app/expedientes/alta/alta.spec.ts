@@ -158,11 +158,28 @@ describe('Alta', () => {
     const etiquetas = [...pantalla().querySelectorAll('label')].map((l) =>
       l.textContent!.replace(/\s+/g, ' ').trim(),
     );
-    expect(etiquetas.slice(6, 9)).toEqual(['Provincia', 'Municipio', 'Código postal']);
-    expect(etiquetas.slice(-2)).toEqual(['Solicitud firmada', 'Memoria del proyecto (opcional)']);
+    expect(etiquetas.slice(6, 9)).toEqual(['Provincia *', 'Municipio *', 'Código postal *']);
+    expect(etiquetas.slice(-2)).toEqual(['Solicitud firmada *', 'Memoria del proyecto (opcional)']);
     const provincias = await abrirLista(control('provinciaId'), estable);
     expect(provincias.map((o) => o.textContent!.trim())).toEqual(['Barcelona', 'Sevilla']);
     expect(pantalla().querySelector('h1')!.textContent).toContain('Nuevo expediente de subvención');
+  });
+
+  it('todo campo obligatorio lleva asterisco, y ningún opcional', async () => {
+    await abrir();
+
+    const sin = [...pantalla().querySelectorAll('label')]
+      .filter((l) => !l.querySelector('.asterisco'))
+      .map((l) => l.textContent!.replace(/\s+/g, ' ').trim());
+
+    expect(sin).toEqual([
+      'Teléfono (opcional)',
+      'Piso (opc.)',
+      'Letra (opc.)',
+      'Memoria del proyecto (opcional)',
+    ]);
+    expect(texto()).toContain('Los campos marcados con * son obligatorios.');
+    expect(control('doc-SOLICITUD_FIRMADA').getAttribute('aria-required')).toBe('true');
   });
 
   it('si no cargan los catálogos lo dice y deja reintentar', async () => {

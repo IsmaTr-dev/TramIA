@@ -47,6 +47,8 @@
     </div>
   }
 
+  <p class="nota leyenda">Los campos marcados con <span class="asterisco">*</span> son obligatorios.</p>
+
   <form class="hoja" novalidate (submit)="enviar($event)">
     <div class="parte">
       <div>
@@ -59,7 +61,9 @@
           <div class="campo" [class]="'f' + campo.ancho">
             <label [for]="campo.nombre" [id]="campo.nombre + '-etiqueta'">
               {{ campo.etiqueta }}
-              @if (!campo.falta) {
+              @if (campo.falta) {
+                <span class="asterisco" aria-hidden="true">*</span>
+              } @else {
                 <small>{{ campo.ancho === 1 ? '(opc.)' : '(opcional)' }}</small>
               }
             </label>
@@ -121,7 +125,9 @@
           <div class="campo f3">
             <label [for]="id">
               {{ hueco.nombre }}
-              @if (!hueco.obligatorio) {
+              @if (hueco.obligatorio) {
+                <span class="asterisco" aria-hidden="true">*</span>
+              } @else {
                 <small>(opcional)</small>
               }
             </label>
@@ -135,6 +141,7 @@
                 accept="application/pdf"
                 [id]="id"
                 [title]="nombre"
+                [attr.aria-required]="hueco.obligatorio"
                 [attr.aria-invalid]="!!fallo"
                 [attr.aria-describedby]="id + '-nombre' + (fallo ? ' ' + id + '-fallo' : '')"
                 (change)="elegir(hueco, $event)"

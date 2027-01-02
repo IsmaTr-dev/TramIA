@@ -9,6 +9,9 @@
     >
       <label [for]="id" [id]="id + '-etiqueta'">
         {{ campo.etiqueta }}
+        @if (estado.required()) {
+          <span class="asterisco" aria-hidden="true">*</span>
+        }
         @if (!campo.obligatorio && !campo.obligatorioSi.length) {
           <small>(opcional)</small>
         }

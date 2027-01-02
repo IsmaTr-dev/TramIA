@@ -61,7 +61,8 @@ Solo modo claro.
 | Desplegable | `mat-select`: la lista es de la aplicación, no la del sistema. La opción elegida, sobre `papaya-whip` |
 | Fecha | Se teclea como `dd/mm/aaaa` o se elige en un calendario en español que empieza en lunes |
 | Fichero | Botón secundario «Elegir fichero» y el nombre del elegido |
-| Campo opcional | «(opcional)» junto a la etiqueta; no se usan asteriscos |
+| Campo obligatorio | Asterisco rojo junto a la etiqueta, explicado una vez sobre el formulario |
+| Campo opcional | «(opcional)» junto a la etiqueta |
 | Foco | Contorno de 3 px en `cerulean`; en `bright-amber` sobre la barra |
 
 Ningún control deja que el navegador ponga sus textos o su aspecto, porque saldrían en su idioma y fuera de estilo.

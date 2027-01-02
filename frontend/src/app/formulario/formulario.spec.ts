@@ -68,7 +68,7 @@ describe('Formulario', () => {
   it('pinta cada campo con su etiqueta y su control, en orden', async () => {
     const { el, etiquetas } = await montar(esquemas.VALORACION);
 
-    expect(etiquetas()).toEqual(['Puntuación', 'Informe', 'Propuesta']);
+    expect(etiquetas()).toEqual(['Puntuación *', 'Informe *', 'Propuesta *']);
     expect(el.querySelector('#datos-puntuacion')!.getAttribute('inputmode')).toBe('numeric');
     expect(el.querySelector('textarea#datos-informe')).not.toBeNull();
     expect(el.querySelector('select')).toBeNull();
@@ -153,6 +153,23 @@ describe('Formulario', () => {
     await poner({ sentido: 'DENEGADA' });
     expect(el.querySelector('#datos-importeConcedido')).toBeNull();
     expect(c.arbol().valid()).toBe(true);
+  });
+
+  it('marca con asterisco lo que es obligatorio en cada momento', async () => {
+    const { el, poner, etiquetas } = await montar(esquemas.RESOLUCION);
+    expect(etiquetas()).toContain('Importe concedido');
+
+    await poner({ sentido: 'CONCEDIDA' });
+
+    expect(etiquetas()).toContain('Importe concedido *');
+    // El asterisco es visual: el lector de pantalla ya oye que es obligatorio
+    expect(el.querySelector('label .asterisco')!.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('un borrador no exige nada, así que no marca nada', async () => {
+    const { etiquetas } = await montar(esquemas.VALORACION, { exigir: false });
+
+    expect(etiquetas()).toEqual(['Puntuación', 'Informe', 'Propuesta']);
   });
 
   it('un texto en blanco no cuenta como relleno', async () => {
