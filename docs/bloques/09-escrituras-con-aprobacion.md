@@ -16,13 +16,13 @@ El asistente tramita el expediente proponiendo cambios que el usuario aprueba un
 4. Tarjeta de aprobación en el chat: qué va a cambiar, valor anterior y nuevo, y motivo opcional al rechazar.
 5. Subida de ficheros en el chat, para que `adjuntar_documento` trabaje sobre algo ya subido.
 6. Refresco del escritorio tras cada acción ejecutada.
-7. Auditoría con origen `ASISTENTE`, usuario que aprobó e id de la aprobación.
+7. Auditoría con origen `ASISTENTE` e id de la aprobación.
 
 ## Reglas
 
 - Se ejecuta exactamente lo que mostraba la tarjeta. Si el expediente ha cambiado desde entonces, falla y se propone de nuevo.
-- El id de la aprobación viaja como `Idempotency-Key`: aprobar dos veces ejecuta una.
-- Solo decide el dueño de la conversación, con su token vigente y su rol.
+- El id de la aprobación viaja como `Idempotency-Key`: aprobar dos veces ejecuta una. La API lo anota como id de aprobación y sin él no deja escribir a `ia-service`.
+- Aprobar y rechazar solo entra por el frontend. El agente no tiene ninguna tool para decidir.
 - Con una acción pendiente, el chat no admite mensajes nuevos.
 - Solo queda pendiente una escritura cada vez; Claude repite las demás.
 - La regla la aplican el hook y el dominio, no el prompt.
