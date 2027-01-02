@@ -1,14 +1,16 @@
 import { Component, input } from '@angular/core';
 import { FieldTree, FormField } from '@angular/forms/signals';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { MensajePipe } from '../comun/mensaje';
+import { CampoFecha } from './campo-fecha';
 import { Campo, Modelo } from './esquema';
 import { largo } from './reglas';
 
 /** Pinta los campos de un formulario de fase dentro de la rejilla de quien lo usa. */
 @Component({
   selector: 'app-formulario',
-  imports: [FormField, MatInputModule, MensajePipe],
+  imports: [CampoFecha, FormField, MatInputModule, MatSelectModule, MensajePipe],
   templateUrl: './formulario.html',
   styleUrl: './formulario.scss',
 })

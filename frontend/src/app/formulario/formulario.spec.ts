@@ -2,6 +2,7 @@ import { Component, inject, Injector, OnInit, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FieldTree, form } from '@angular/forms/signals';
 import { Campo, leerEsquema, Modelo, modeloInicial } from './esquema';
+import { abrirLista } from '../pruebas';
 import esquemas from './esquemas.fixture.json';
 import { Formulario } from './formulario';
 import { reglasDelFormulario } from './reglas';
@@ -41,6 +42,17 @@ describe('Formulario', () => {
     await fixture.whenStable();
     const c = fixture.componentInstance;
     const el: HTMLElement = fixture.nativeElement;
+    const estable = () => fixture.whenStable();
+    const control = <T extends Element = HTMLInputElement>(nombre: string) =>
+      el.querySelector<T & HTMLElement>(`#datos-${nombre}`)!;
+    const teclear = async (nombre: string, texto: string) => {
+      const campo = control(nombre);
+      campo.value = texto;
+      campo.dispatchEvent(new Event('input'));
+      campo.dispatchEvent(new Event('change'));
+      campo.dispatchEvent(new Event('blur'));
+      await estable();
+    };
     const poner = async (valores: Modelo) => {
       c.modelo.update((m) => ({ ...m, ...valores }));
       await fixture.whenStable();
@@ -50,7 +62,7 @@ describe('Formulario', () => {
     const fallo = (nombre: string) =>
       el.querySelector(`#datos-${nombre}`)?.closest('.campo')?.querySelector('mat-error')
         ?.textContent ?? '';
-    return { fixture, c, el, poner, etiquetas, fallo };
+    return { fixture, c, el, poner, etiquetas, fallo, estable, control, teclear };
   }
 
   it('pinta cada campo con su etiqueta y su control, en orden', async () => {
@@ -59,7 +71,75 @@ describe('Formulario', () => {
     expect(etiquetas()).toEqual(['Puntuación', 'Informe', 'Propuesta']);
     expect(el.querySelector('#datos-puntuacion')!.getAttribute('inputmode')).toBe('numeric');
     expect(el.querySelector('textarea#datos-informe')).not.toBeNull();
-    expect(el.querySelector('select#datos-propuesta')!.textContent).toContain('Desfavorable');
+    expect(el.querySelector('select')).toBeNull();
+  });
+
+  it('las listas son desplegables de la aplicación, con sus etiquetas', async () => {
+    const { c, control, estable } = await montar(esquemas.VALORACION);
+    const lista = control('propuesta');
+    expect(lista.tagName).toBe('MAT-SELECT');
+    expect(lista.getAttribute('aria-labelledby')!.trim()).toBe('datos-propuesta-etiqueta');
+
+    const opciones = await abrirLista(lista, estable);
+    expect(opciones.map((o) => o.textContent!.trim())).toEqual(['Favorable', 'Desfavorable']);
+    opciones[1].click();
+    await estable();
+
+    expect(c.modelo()['propuesta']).toBe('DESFAVORABLE');
+    expect(lista.textContent).toContain('Desfavorable');
+  });
+
+  it('la fecha se teclea como día, mes y año y se guarda como pide la API', async () => {
+    const { c, control, teclear, fallo } = await montar(esquemas.SOLICITUD);
+
+    await teclear('fechaInicioPrevista', '1/3/2027');
+
+    expect(c.modelo()['fechaInicioPrevista']).toBe('2027-03-01');
+    expect(control('fechaInicioPrevista').value).toBe('01/03/2027');
+    expect(fallo('fechaInicioPrevista')).toBe('');
+  });
+
+  it('una fecha que no existe se queda escrita y se señala', async () => {
+    const { control, teclear, fallo } = await montar(esquemas.SOLICITUD);
+
+    await teclear('fechaInicioPrevista', '31/02/2027');
+
+    expect(control('fechaInicioPrevista').value).toBe('31/02/2027');
+    expect(fallo('fechaInicioPrevista')).toContain('La fecha no es válida');
+    expect(
+      control('fechaInicioPrevista')
+        .closest('mat-form-field')!
+        .classList.contains('mat-form-field-invalid'),
+    ).toBe(true);
+  });
+
+  it('borrar la fecha vuelve a pedirla', async () => {
+    const { c, teclear, fallo } = await montar(esquemas.SOLICITUD);
+    await teclear('fechaInicioPrevista', '15/03/2027');
+
+    await teclear('fechaInicioPrevista', '');
+
+    expect(c.modelo()['fechaInicioPrevista']).toBe('');
+    expect(fallo('fechaInicioPrevista')).toContain('Falta este dato');
+  });
+
+  it('tiene un calendario en español que empieza en lunes', async () => {
+    const { c, el, control, estable, teclear } = await montar(esquemas.SOLICITUD);
+    await teclear('fechaInicioPrevista', '15/03/2027');
+
+    el.querySelector<HTMLElement>('[aria-label="Abrir el calendario"]')!.click();
+    await estable();
+
+    const calendario = document.querySelector('mat-calendar')!;
+    expect(calendario.textContent!.toLowerCase()).toContain('mar');
+    expect(calendario.querySelector('thead th')!.textContent!.trim()).toMatch(/^l/i);
+    [...calendario.querySelectorAll<HTMLElement>('.mat-calendar-body-cell')]
+      .find((dia) => dia.textContent!.trim() === '20')!
+      .click();
+    await estable();
+
+    expect(c.modelo()['fechaInicioPrevista']).toBe('2027-03-20');
+    expect(control('fechaInicioPrevista').value).toBe('20/03/2027');
   });
 
   it('el importe concedido depende del sentido', async () => {

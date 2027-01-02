@@ -14,7 +14,7 @@ Primera parte visible de la aplicación: encontrar expedientes y crear uno a man
 | Formulario dinámico | Componente propio con Signal Forms |
 | Después del alta | Buscador filtrado por el número creado, con un aviso |
 | Búsqueda por nombre | Cada palabra por separado, y `ñ` como `n` |
-| Fechas | `input type="date"` |
+| Fechas | Campo `dd/mm/aaaa` con calendario de Material (cambiado al probarlo; antes, `input type="date"`) |
 | Importes | Campo de texto que admite coma, con 2 decimales como máximo |
 | Columnas | Número, interesado, NIF, fase y fecha de alta |
 | Estilo | [Guía de estilo](../estilo.md) sobre Angular Material, según el [boceto](../bocetos/bloque-04-buscador-alta.html) |
@@ -176,7 +176,7 @@ Cubre lo que usan los tres esquemas semilla, no es un motor genérico:
 - No hay login. El navegador no guarda ninguna clave: la añade el proxy ([bloque 3](03-api.md)).
 - El servidor es quien valida; el cliente solo adelanta los errores. Seguirá admitiendo importes con más de 2 decimales y una fecha de inicio ya pasada, para la que no hay regla.
 - El cliente generado no se ha usado desde Angular. La forma `multipart` que construye sí funciona a través de nginx.
-- Los campos de fecha y de fichero se ven en el idioma del navegador, no en el de la aplicación. Se asume.
+- Los campos de fecha y de fichero nativos salen en el idioma del navegador. Al probarlo se descartó asumirlo: ver la [guía de estilo](../estilo.md).
 - El NIF y el nombre buscados quedan en la URL, el historial y los registros de nginx. Se asume con datos sintéticos.
 - Para el bloque 6: los nombres extraídos de un PDF pueden llegar sin normalizar; habrá que guardarlos en NFC.
 
@@ -205,6 +205,8 @@ Cada paso empieza por su test.
 - El componente de formulario recibe los campos y el árbol del formulario, no el esquema. Quien lo usa lee el esquema (`leerEsquema`), pone los valores iniciales (`modeloInicial`), añade sus validaciones y reparte los errores del servidor. Así la regla que cruza importes queda en el alta.
 - Sin `canceledNavigationResolution: 'computed'`, el router dejaba el historial descolocado tras «Seguir editando» y el segundo «atrás» salía sin preguntar. Lo cubre una prueba de extremo a extremo.
 - Las pruebas de extremo a extremo usan los valores de `.env.example`, sin API key.
+- Al probar la aplicación se cambiaron tres controles nativos: fecha con calendario, ficheros con textos en español y `mat-select` en los desplegables. El campo de fecha es un `FormValueControl` propio que conserva lo tecleado mientras no sea una fecha.
+- Las opciones del campo de Material se declaran en las pantallas y no en la raíz, para no cargarlo al entrar.
 
 ## Criterios de aceptación
 

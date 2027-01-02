@@ -58,8 +58,13 @@ Solo modo claro.
 | Botón secundario | Colores invertidos: fondo blanco, texto y borde `baltic-blue`. Misma altura. «Cancelar» es además más estrecho y con texto algo menor |
 | Acción menor | Enlace subrayado en `cerulean` («Quitar filtros», «Volver») |
 | Campo | Etiqueta encima, borde `#5f7d93`, 40 px de alto |
+| Desplegable | `mat-select`: la lista es de la aplicación, no la del sistema. La opción elegida, sobre `papaya-whip` |
+| Fecha | Se teclea como `dd/mm/aaaa` o se elige en un calendario en español que empieza en lunes |
+| Fichero | Botón secundario «Elegir fichero» y el nombre del elegido |
 | Campo opcional | «(opcional)» junto a la etiqueta; no se usan asteriscos |
 | Foco | Contorno de 3 px en `cerulean`; en `bright-amber` sobre la barra |
+
+Ningún control deja que el navegador ponga sus textos o su aspecto, porque saldrían en su idioma y fuera de estilo.
 
 ## Formularios
 

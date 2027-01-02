@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { campo, crearExpediente, nuevoNif } from './util';
+import { campo, crearExpediente, elegir, nuevoNif } from './util';
 
 test('se encuentra un alta por número, NIF y nombre en cualquier orden', async ({ page }) => {
   const nif = nuevoNif();
@@ -17,6 +17,14 @@ test('se encuentra un alta por número, NIF y nombre en cualquier orden', async 
     await page.getByRole('button', { name: 'Buscar' }).click();
     await expect(fila).toBeVisible();
   }
+
+  await page.goto(`/expedientes?nif=${nif}`);
+  await elegir(page, 'Fase', 'Valoración');
+  await page.getByRole('button', { name: 'Buscar' }).click();
+  await expect(page.getByText('Ningún expediente cumple estos filtros')).toBeVisible();
+  await elegir(page, 'Fase', 'Solicitud');
+  await page.getByRole('button', { name: 'Buscar' }).click();
+  await expect(fila).toBeVisible();
 });
 
 test('los filtros se conservan al recargar, volver atrás y abrir un expediente', async ({
@@ -41,4 +49,18 @@ test('los filtros se conservan al recargar, volver atrás y abrir un expediente'
   await page.getByRole('link', { name: numero }).click();
   await page.goBack();
   await expect(campo(page, 'NIF o NIE')).toHaveValue(nif);
+});
+
+test('el buscador cabe a lo ancho, del móvil al escritorio', async ({ page }) => {
+  for (const width of [375, 920, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/expedientes');
+    await expect(page.getByRole('button', { name: 'Buscar' })).toBeVisible();
+
+    const sobra = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+
+    expect(sobra, `a ${width} px`).toBe(0);
+  }
 });

@@ -4,6 +4,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 import { forkJoin, Subscription } from 'rxjs';
 import { DefinicionProcedimiento, ProvinciaCatalogo } from '../../api';
+import { CAMPOS_CON_BORDE } from '../../comun/campos';
 import { Catalogo } from '../../comun/catalogo';
 import { leerError } from '../../comun/errores';
 import { Titulo } from '../../comun/titulo';
@@ -13,6 +14,7 @@ import { AltaFormulario } from './alta-formulario';
 /** Espera a los catálogos, sin los que no hay formulario. */
 @Component({
   selector: 'app-alta',
+  providers: [CAMPOS_CON_BORDE],
   imports: [AltaFormulario, MatButtonModule, MatProgressBarModule, RouterLink, Titulo],
   template: `
     <a class="enlace volver" routerLink="/expedientes" [queryParams]="filtros"

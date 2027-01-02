@@ -68,6 +68,35 @@ html {
       outlined-outline-color: #065a82,
     )
   );
+  // Las listas desplegadas y el calendario, como las hojas de la aplicación
+  @include mat.select-overrides(
+    (
+      panel-background-color: #ffffff,
+      container-elevation-shadow: 0 6px 20px rgb(33 41 92 / 18%),
+      trigger-text-size: 15px,
+    )
+  );
+  @include mat.option-overrides(
+    (
+      label-text-size: 15px,
+      hover-state-layer-color: rgb(6 90 130 / 8%),
+      focus-state-layer-color: rgb(6 90 130 / 14%),
+      selected-state-layer-color: #fff1d0,
+      selected-state-label-text-color: #21295c,
+    )
+  );
+  @include mat.datepicker-overrides(
+    (
+      calendar-container-background-color: #ffffff,
+      calendar-container-shape: 6px,
+      calendar-container-elevation-shadow: 0 6px 20px rgb(33 41 92 / 18%),
+    )
+  );
+}
+
+.mat-mdc-select-panel {
+  border: 1px solid var(--linea);
+  border-radius: 4px !important;
 }
 
 *,

@@ -1,5 +1,6 @@
 import { hidden, required, SchemaPath, SchemaPathTree, validate } from '@angular/forms/signals';
 import { Campo, leerImporte, Modelo, oculto } from './esquema';
+import { deIso } from './fecha';
 
 const FALTA = 'Falta este dato';
 
@@ -65,7 +66,7 @@ function motivoDeRechazo(campo: Campo, texto: string): string | null {
       return vale ? null : `Escribe un número entero entre ${campo.minimo} y ${campo.maximo}`;
     }
     case 'fecha':
-      return /^[1-9]\d{3}-\d{2}-\d{2}$/.test(texto) ? null : 'La fecha no es válida';
+      return deIso(texto) ? null : 'La fecha no es válida: escríbela como dd/mm/aaaa';
     default:
       return campo.maximoLargo !== undefined && largo(texto) > campo.maximoLargo
         ? `Acorta el texto hasta ${campo.maximoLargo} caracteres`

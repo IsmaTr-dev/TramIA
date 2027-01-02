@@ -13,6 +13,7 @@ import { form, FormField } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router';
 import {
   BehaviorSubject,
@@ -25,6 +26,7 @@ import {
   tap,
 } from 'rxjs';
 import { DefinicionFase, ExpedientesService, PaginaExpedientes } from '../../api';
+import { CAMPOS_CON_BORDE } from '../../comun/campos';
 import { Catalogo } from '../../comun/catalogo';
 import { leerError } from '../../comun/errores';
 import { Titulo } from '../../comun/titulo';
@@ -38,12 +40,14 @@ interface Resultado extends Consulta {
 
 @Component({
   selector: 'app-buscador',
+  providers: [CAMPOS_CON_BORDE],
   imports: [
     DatePipe,
     FormField,
     MatButtonModule,
     MatInputModule,
     MatProgressBarModule,
+    MatSelectModule,
     RouterLink,
     Titulo,
   ],
@@ -145,8 +149,7 @@ export class Buscador {
     }
   }
 
-  protected cambiarTamano(evento: Event): void {
-    const size = Number((evento.target as HTMLSelectElement).value);
+  protected cambiarTamano(size: number): void {
     this.navegar({ filtros: this.resultado()!.filtros, page: 0, size });
   }
 

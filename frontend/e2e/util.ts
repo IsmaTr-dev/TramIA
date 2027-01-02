@@ -15,6 +15,14 @@ export const pdf = {
 
 export const campo = (page: Page, etiqueta: string) => page.getByLabel(etiqueta, { exact: true });
 
+export const desplegable = (page: Page, etiqueta: string) =>
+  page.getByRole('combobox', { name: etiqueta, exact: true });
+
+export async function elegir(page: Page, etiqueta: string, opcion: string) {
+  await desplegable(page, etiqueta).click();
+  await page.getByRole('option', { name: opcion, exact: true }).click();
+}
+
 /**
  * Desde el buscador, como quien usa la aplicación. Hay que esperar al título: el buscador tiene
  * campos con las mismas etiquetas, y se rellenarían los suyos mientras carga el alta.
@@ -33,9 +41,9 @@ export async function rellenarAlta(
   await campo(page, 'NIF o NIE').fill(nif);
   await campo(page, 'Nombre').fill(nombre);
   await campo(page, 'Apellidos').fill(apellidos);
-  await campo(page, 'Sexo').selectOption({ label: 'Mujer' });
+  await elegir(page, 'Sexo', 'Mujer');
   await campo(page, 'Correo electrónico').fill('ana@example.com');
-  await campo(page, 'Provincia').selectOption({ label: 'Sevilla' });
+  await elegir(page, 'Provincia', 'Sevilla');
   await campo(page, 'Municipio').fill('Sevilla');
   await campo(page, 'Código postal').fill('41001');
   await campo(page, 'Calle').fill('Sierpes');
@@ -44,7 +52,7 @@ export async function rellenarAlta(
   await campo(page, 'Descripción').fill('Proyecto de ejemplo');
   await campo(page, 'Presupuesto total').fill('1.234,56');
   await campo(page, 'Importe solicitado').fill('1000,5');
-  await campo(page, 'Fecha de inicio prevista').fill('2027-03-01');
+  await campo(page, 'Fecha de inicio prevista').fill('01/03/2027');
   await campo(page, 'Solicitud firmada').setInputFiles(pdf);
 }
 

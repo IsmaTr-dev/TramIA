@@ -7,6 +7,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideApi } from '../../api';
+import { elegir } from '../../pruebas';
 import { MemoriaBuscador } from '../memoria';
 import { Buscador } from './buscador';
 
@@ -97,7 +98,7 @@ describe('Buscador', () => {
     expect(pedida.params.get('size')).toBe('50');
     expect(pedida.params.has('numero')).toBe(false);
     expect(pantalla().querySelector<HTMLInputElement>('#nombre')!.value).toBe('ana');
-    expect(pantalla().querySelector<HTMLSelectElement>('#fase')!.value).toBe('CIERRE');
+    expect(pantalla().querySelector('#fase')!.textContent).toContain('Cierre');
     expect(texto()).toContain('51–51 de 51');
   });
 
@@ -155,6 +156,21 @@ describe('Buscador', () => {
 
     expect(url()).toBe('/expedientes?nombre=mu%C3%B1oz%20ana&size=50');
     expect((await responder([])).params.get('page')).toBe('0');
+  });
+
+  it('la fase y el tamaño de página se eligen en desplegables de la aplicación', async () => {
+    await abrir('/expedientes');
+    await responder([expediente(1)], 30);
+    expect(pantalla().querySelector('select')).toBeNull();
+
+    await elegir(pantalla().querySelector('#tamano')!, '50', estable);
+    expect(url()).toBe('/expedientes?size=50');
+    await responder([expediente(1)], 30);
+
+    await elegir(pantalla().querySelector('#fase')!, 'Valoración', estable);
+    await pulsar('Buscar');
+    expect(url()).toBe('/expedientes?fase=VALORACION&size=50');
+    await responder([expediente(1)]);
   });
 
   it('buscar otra vez lo mismo vuelve a preguntar', async () => {

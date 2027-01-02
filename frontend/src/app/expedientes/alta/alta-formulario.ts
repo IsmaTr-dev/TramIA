@@ -14,6 +14,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FieldTree, form, FormField, submit, validate } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { DefinicionProcedimiento, ExpedientesService, ProvinciaCatalogo } from '../../api';
@@ -58,7 +59,15 @@ interface ErrorDeCampo {
 
 @Component({
   selector: 'app-alta-formulario',
-  imports: [Formulario, FormField, MatButtonModule, MatInputModule, MensajePipe, RouterLink],
+  imports: [
+    Formulario,
+    FormField,
+    MatButtonModule,
+    MatInputModule,
+    MatSelectModule,
+    MensajePipe,
+    RouterLink,
+  ],
   templateUrl: './alta-formulario.html',
   styleUrl: './alta-formulario.scss',
   host: { '(window:beforeunload)': 'alRecargar($event)' },

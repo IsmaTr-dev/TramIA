@@ -9,6 +9,7 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideApi } from '../../api';
 import esquemas from '../../formulario/esquemas.fixture.json';
+import { abrirLista, elegir } from '../../pruebas';
 import { MemoriaBuscador } from '../memoria';
 import { Alta } from './alta';
 import { confirmarSalida } from './salida';
@@ -41,9 +42,9 @@ const COMPLETO = {
   nif: '12.345.678-z',
   nombre: 'Ana',
   apellidos: 'Muñoz',
-  sexo: 'MUJER',
+  sexo: 'Mujer',
   email: 'ana@example.com',
-  provinciaId: 'p-41',
+  provinciaId: 'Sevilla',
   municipio: 'Sevilla',
   codigoPostal: '41001',
   calle: 'Sierpes',
@@ -52,7 +53,7 @@ const COMPLETO = {
   'datos-descripcion': 'Descripción',
   'datos-presupuestoTotal': '1.000',
   'datos-importeSolicitado': '500,50',
-  'datos-fechaInicioPrevista': '2027-03-01',
+  'datos-fechaInicioPrevista': '01/03/2027',
 };
 
 const pdf = (nombre = 'solicitud año.pdf') => new File(['%PDF-1.7 x'], nombre);
@@ -93,6 +94,10 @@ describe('Alta', () => {
   async function escribir(valores: Record<string, string>) {
     for (const [id, valor] of Object.entries(valores)) {
       const campo = control(id);
+      if (campo.tagName === 'MAT-SELECT') {
+        await elegir(campo, valor, estable);
+        continue;
+      }
       campo.value = valor;
       campo.dispatchEvent(new Event('input'));
       campo.dispatchEvent(new Event('change'));
@@ -155,7 +160,8 @@ describe('Alta', () => {
     );
     expect(etiquetas.slice(6, 9)).toEqual(['Provincia', 'Municipio', 'Código postal']);
     expect(etiquetas.slice(-2)).toEqual(['Solicitud firmada', 'Memoria del proyecto (opcional)']);
-    expect(control('provinciaId').textContent).toContain('Sevilla');
+    const provincias = await abrirLista(control('provinciaId'), estable);
+    expect(provincias.map((o) => o.textContent!.trim())).toEqual(['Barcelona', 'Sevilla']);
     expect(pantalla().querySelector('h1')!.textContent).toContain('Nuevo expediente de subvención');
   });
 
@@ -192,7 +198,7 @@ describe('Alta', () => {
     await abrir();
     await escribir({
       nif: '12345678A',
-      provinciaId: 'p-08',
+      provinciaId: 'Barcelona',
       codigoPostal: '41001',
       email: 'ana@sinpunto',
       telefono: '12',
@@ -223,6 +229,18 @@ describe('Alta', () => {
     await vi.waitFor(() => expect(enElCampo('doc-MEMORIA_PROYECTO')).toContain('10 MB'));
   });
 
+  it('los campos de fichero están en español y dicen cuál se ha elegido', async () => {
+    await abrir();
+    expect(enElCampo('doc-SOLICITUD_FIRMADA')).toContain('Elegir fichero');
+    expect(enElCampo('doc-SOLICITUD_FIRMADA')).toContain('Ningún fichero elegido');
+
+    await adjuntar('SOLICITUD_FIRMADA', pdf('mi solicitud.pdf'));
+
+    expect(enElCampo('doc-SOLICITUD_FIRMADA')).toContain('mi solicitud.pdf');
+    // El navegador pondría su propio aviso, en su idioma
+    expect(control('doc-SOLICITUD_FIRMADA').title).toBe('mi solicitud.pdf');
+  });
+
   it('envía los datos normalizados y los ficheros en el orden de sus tipos', async () => {
     await abrir();
     await rellenar();
@@ -236,7 +254,11 @@ describe('Alta', () => {
     expect(alta.procedimiento).toBe('SUB');
     expect(alta.interesado.nif).toBe('12345678Z');
     expect(alta.interesado).not.toHaveProperty('telefono');
-    expect(alta.datos).toMatchObject({ presupuestoTotal: 1000, importeSolicitado: 500.5 });
+    expect(alta.datos).toMatchObject({
+      presupuestoTotal: 1000,
+      importeSolicitado: 500.5,
+      fechaInicioPrevista: '2027-03-01',
+    });
     expect(alta.documentos).toEqual([{ tipo: 'SOLICITUD_FIRMADA' }, { tipo: 'MEMORIA_PROYECTO' }]);
     expect(cuerpo.getAll('ficheros').map((f) => (f as File).name)).toEqual([
       'solicitud año.pdf',

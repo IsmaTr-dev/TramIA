@@ -57,7 +57,7 @@
         @for (campo of camposInteresado; track campo.nombre) {
           @let arbol = delInteresado(campo.nombre);
           <div class="campo" [class]="'f' + campo.ancho">
-            <label [for]="campo.nombre">
+            <label [for]="campo.nombre" [id]="campo.nombre + '-etiqueta'">
               {{ campo.etiqueta }}
               @if (!campo.falta) {
                 <small>{{ campo.ancho === 1 ? '(opc.)' : '(opcional)' }}</small>
@@ -65,20 +65,24 @@
             </label>
             <mat-form-field>
               @if (campo.nombre === 'sexo' || campo.nombre === 'provinciaId') {
-                <select matNativeControl [id]="campo.nombre" [formField]="arbol">
-                  <option value="">
-                    {{ campo.nombre === 'sexo' ? 'Elige una opción' : 'Elige una provincia' }}
-                  </option>
+                <mat-select
+                  [placeholder]="
+                    campo.nombre === 'sexo' ? 'Elige una opción' : 'Elige una provincia'
+                  "
+                  [id]="campo.nombre"
+                  [aria-labelledby]="campo.nombre + '-etiqueta'"
+                  [formField]="arbol"
+                >
                   @if (campo.nombre === 'sexo') {
                     @for (sexo of sexos; track sexo.valor) {
-                      <option [value]="sexo.valor">{{ sexo.etiqueta }}</option>
+                      <mat-option [value]="sexo.valor">{{ sexo.etiqueta }}</mat-option>
                     }
                   } @else {
                     @for (provincia of provincias(); track provincia.id) {
-                      <option [value]="provincia.id">{{ provincia.nombre }}</option>
+                      <mat-option [value]="provincia.id">{{ provincia.nombre }}</mat-option>
                     }
                   }
-                </select>
+                </mat-select>
               } @else {
                 <input
                   matInput
@@ -121,15 +125,21 @@
                 <small>(opcional)</small>
               }
             </label>
-            <input
-              class="fichero"
-              type="file"
-              accept="application/pdf"
-              [id]="id"
-              [attr.aria-invalid]="!!fallo"
-              [attr.aria-describedby]="fallo ? id + '-fallo' : null"
-              (change)="elegir(hueco, $event)"
-            />
+            @let nombre = ficheros()[hueco.tipo]?.name ?? 'Ningún fichero elegido';
+            <!-- El control nativo, transparente, encima: sus textos salen en el idioma del navegador -->
+            <div class="fichero" [class.mal]="fallo">
+              <span class="elegir" aria-hidden="true">Elegir fichero</span>
+              <span class="nombre" [id]="id + '-nombre'">{{ nombre }}</span>
+              <input
+                type="file"
+                accept="application/pdf"
+                [id]="id"
+                [title]="nombre"
+                [attr.aria-invalid]="!!fallo"
+                [attr.aria-describedby]="id + '-nombre' + (fallo ? ' ' + id + '-fallo' : '')"
+                (change)="elegir(hueco, $event)"
+              />
+            </div>
             @if (fallo) {
               <p class="fallo" [id]="id + '-fallo'">{{ fallo }}</p>
             }

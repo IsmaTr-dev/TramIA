@@ -33,14 +33,14 @@
     </mat-form-field>
   </div>
   <div class="campo">
-    <label for="fase">Fase</label>
+    <label for="fase" id="fase-etiqueta">Fase</label>
     <mat-form-field>
-      <select matNativeControl id="fase" [formField]="f.fase">
-        <option value="">Todas</option>
+      <mat-select id="fase" aria-labelledby="fase-etiqueta" [formField]="f.fase">
+        <mat-option value="">Todas</mat-option>
         @for (fase of fases(); track fase.codigo) {
-          <option [value]="fase.codigo">{{ fase.nombre }}</option>
+          <mat-option [value]="fase.codigo">{{ fase.nombre }}</mat-option>
         }
-      </select>
+      </mat-select>
     </mat-form-field>
   </div>
   <div class="ir">
@@ -112,12 +112,19 @@
         </tbody>
       </table>
       <div class="paginas">
-        <label for="tamano">Por página</label>
-        <select id="tamano" (change)="cambiarTamano($event)">
-          @for (tamano of tamanos; track tamano) {
-            <option [value]="tamano" [selected]="tamano === r.size">{{ tamano }}</option>
-          }
-        </select>
+        <label for="tamano" id="tamano-etiqueta">Por página</label>
+        <mat-form-field class="tamano">
+          <mat-select
+            id="tamano"
+            aria-labelledby="tamano-etiqueta"
+            [value]="r.size"
+            (selectionChange)="cambiarTamano($event.value)"
+          >
+            @for (tamano of tamanos; track tamano) {
+              <mat-option [value]="tamano">{{ tamano }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
         <span>{{ rango() }}</span>
         <button
           matButton="outlined"

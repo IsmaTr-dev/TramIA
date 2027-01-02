@@ -24,16 +24,56 @@
 }
 
 .fichero {
-  width: 100%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   min-height: 40px;
-  padding: 6px;
+  padding: 4px;
   border: 1px solid var(--campo);
   border-radius: 4px;
   background: var(--hoja);
-  font: inherit;
 
-  &[aria-invalid='true'] {
+  &.mal {
     border: 2px solid var(--error);
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--cerulean);
+    outline-offset: 2px;
+  }
+
+  &:hover .elegir {
+    background: var(--sobre);
+  }
+
+  .elegir {
+    flex: none;
+    padding: 5px 12px;
+    border: 1px solid var(--baltic);
+    border-radius: 4px;
+    color: var(--baltic);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .nombre {
+    overflow: hidden;
+    color: var(--suave);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    cursor: pointer;
+
+    &::file-selector-button {
+      cursor: pointer;
+    }
   }
 }
 
