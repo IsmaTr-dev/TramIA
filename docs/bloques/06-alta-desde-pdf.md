@@ -27,6 +27,7 @@ Subir una solicitud en PDF y obtener un alta propuesta que una persona revisa y 
 - No pedir al modelo un porcentaje de confianza: los avisos salen de la validación (NIF, fechas, importes, campos vacíos, fragmento que no aparece en el documento).
 - El texto del PDF son datos, nunca instrucciones. Incluir un caso malicioso en las evals.
 - Si la extracción falla, se puede seguir con el alta manual sin volver a subir el fichero.
+- Son los primeros endpoints de `ia-service`: exigen `CLAVE_IA_FRONTEND`, que añade el proxy. Como subir un PDF gasta créditos, exigen además una cabecera propia, para que otra web no pueda provocar la subida a través del proxy.
 
 ## Fuera de este bloque
 

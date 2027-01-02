@@ -27,6 +27,9 @@ services:
       DB_HOST: postgres
       EXPEDIENTES_ADMIN_DB_PASSWORD: ${EXPEDIENTES_ADMIN_DB_PASSWORD:?Falta EXPEDIENTES_ADMIN_DB_PASSWORD. Copia .env.example a .env}
       EXPEDIENTES_DB_PASSWORD: ${EXPEDIENTES_DB_PASSWORD:?Falta EXPEDIENTES_DB_PASSWORD. Copia .env.example a .env}
+      CLAVE_EXPEDIENTES_FRONTEND: ${CLAVE_EXPEDIENTES_FRONTEND:?Falta CLAVE_EXPEDIENTES_FRONTEND. Mira .env.example}
+      CLAVE_EXPEDIENTES_IA: ${CLAVE_EXPEDIENTES_IA:?Falta CLAVE_EXPEDIENTES_IA. Mira .env.example}
+      CLAVE_EXPEDIENTES_MCP: ${CLAVE_EXPEDIENTES_MCP:?Falta CLAVE_EXPEDIENTES_MCP. Mira .env.example}
     ports:
       - "127.0.0.1:8080:8080"
     volumes:
@@ -76,6 +79,8 @@ services:
 
   frontend:
     build: ./frontend
+    environment:
+      CLAVE_EXPEDIENTES_FRONTEND: ${CLAVE_EXPEDIENTES_FRONTEND:?Falta CLAVE_EXPEDIENTES_FRONTEND. Mira .env.example}
     ports:
       - "127.0.0.1:4200:80"
     depends_on:

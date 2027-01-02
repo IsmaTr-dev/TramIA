@@ -17,7 +17,7 @@ Tramitar un expediente a mano desde la solicitud hasta el cierre. Al terminar, l
 
 ## A tener en cuenta
 
-- Si otra persona, o más adelante el asistente, modifica el expediente, la pantalla debe avisar y ofrecer recargar sin perder en silencio lo escrito.
+- Si otra pestaña, o más adelante el asistente, modifica el expediente, la pantalla debe avisar y ofrecer recargar sin perder en silencio lo escrito.
 - El historial distingue acciones manuales y del asistente desde ahora, aunque todavía no haya asistente.
 - El estado de la pantalla debe poder refrescarse desde fuera del formulario: el bloque 9 lo necesitará tras cada acción aprobada.
 
@@ -36,4 +36,4 @@ Chat, tarjetas de aprobación y extracción de datos.
 - Playwright lleva un expediente del alta al cierre, con resolución concedida y denegada.
 - El botón de avanzar explica por qué está deshabilitado.
 - Una edición concurrente muestra un aviso y no sobrescribe datos.
-- El historial refleja cada paso con su autor.
+- El historial refleja cada paso con su origen, manual o del asistente.

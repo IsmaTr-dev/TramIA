@@ -11,7 +11,7 @@ Tramitador de expedientes (procedimiento de ejemplo: subvención) con asistente 
 
 | Servicio | Hace | No hace |
 |---|---|---|
-| `expedientes-service` (Java) | Dominio, máquina de estados, documentos, auditoría, login | No conoce la IA |
+| `expedientes-service` (Java) | Dominio, máquina de estados, documentos, auditoría, claves de acceso | No conoce la IA |
 | `ia-service` (Python) | Extracción, agente, conversaciones, aprobaciones, consumo. Única pieza con la API key | No escribe en el esquema `expedientes`; usa la API |
 | `mcp-server` (Python) | Tools y resources de solo lectura | Sin base de datos ni escrituras |
 | `frontend` (Angular) | Interfaz | No llama a Claude |
@@ -29,6 +29,16 @@ docker compose up --build
 ```bash
 ./mvnw verify
 ./mvnw spotless:apply
+```
+
+Al cambiar la API, actualizar el contrato (desde `expedientes-service`) y regenerar los clientes (desde la raíz, requiere Java, Node y `uv`). El código generado no se edita:
+
+```bash
+./mvnw test -Dtest=ContratoTest -Dcontrato.actualizar=true
+```
+
+```bash
+./scripts/generar-clientes.sh
 ```
 
 `ia-service` y `mcp-server`, desde su carpeta:
@@ -61,3 +71,4 @@ uv run --project mcp-server python scripts/verificar-mcp.py
 - Cada bloque se implementa en su propia rama, con su plan aprobado.
 - `main` solo cambia con una pull request revisada, nunca con push directo. Se integra con "Create a merge commit".
 - Secretos solo en variables de entorno. Sin contenido de documentos en los logs.
+- No hay login ni usuarios. Cada módulo llama a los demás con su propia clave; el navegador no guarda ninguna.

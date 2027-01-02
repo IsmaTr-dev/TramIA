@@ -44,7 +44,10 @@ public class Comprobaciones {
         datos.provinciaId() == null
             ? null
             : provincias.findById(datos.provinciaId()).map(Provincia::getCodigo).orElse(null);
-    var fallos = ValidadorInteresado.validar(datos, provincia);
+    var fallos =
+        ValidadorInteresado.validar(datos, provincia).stream()
+            .map(fallo -> fallo.en("interesado"))
+            .toList();
     if (!fallos.isEmpty()) {
       throw new ErrorDominio(
           CodigoError.DATOS_NO_VALIDOS, "Los datos del interesado no son válidos", fallos);
@@ -66,7 +69,9 @@ public class Comprobaciones {
     fallos.addAll(ReglasImportes.comprobar(solicitud, resolucion));
     if (!fallos.isEmpty()) {
       throw new ErrorDominio(
-          CodigoError.FORMULARIO_NO_VALIDO, "El formulario tiene valores no válidos", fallos);
+          CodigoError.FORMULARIO_NO_VALIDO,
+          "El formulario tiene valores no válidos",
+          fallos.stream().map(fallo -> fallo.en("datos")).toList());
     }
   }
 

@@ -22,9 +22,13 @@ Para desarrollar y ejecutar los tests: JDK 25, Node 24, Python 3.14 con `uv`. Lo
 
 ## Estado
 
-Bloque 2 (dominio): `expedientes-service` tramita expedientes y aplica las reglas, probado con tests. Todavía no hay API ni interfaz para usarlo.
+Bloque 3 (API): un expediente se tramita del alta al cierre por HTTP. Todavía no hay interfaz para hacerlo.
 
-Si ya habías arrancado el proyecto antes de este bloque, añade a tu `.env` la variable `EXPEDIENTES_ADMIN_DB_PASSWORD` de `.env.example` y recrea la base de datos, lo que borra sus datos:
+No hay login. Cada módulo llama con su clave (ver `.env.example`); en Swagger UI se introduce con el botón "Authorize".
+
+Si tu `.env` es anterior, añádele las variables `CLAVE_` de `.env.example`, o Compose no arranca.
+
+Si ya habías arrancado el proyecto antes del bloque 2, añade a tu `.env` la variable `EXPEDIENTES_ADMIN_DB_PASSWORD` de `.env.example` y recrea la base de datos, lo que borra sus datos:
 
 ```bash
 docker compose down -v
