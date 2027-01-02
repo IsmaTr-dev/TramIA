@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { campo, crear, nuevoNif, pdf, rellenarAlta, tabHasta } from './util';
+import { abrirAlta, campo, crear, nuevoNif, pdf, rellenarAlta, tabHasta } from './util';
 
 test('el alta y el acceso al expediente se pueden hacer solo con teclado', async ({ page }) => {
   await page.goto('/expedientes');
@@ -68,8 +68,7 @@ test('si se pierde la respuesta, reintentar no duplica el expediente', async ({ 
 });
 
 test('con datos sin guardar, volver atrás pregunta las veces que haga falta', async ({ page }) => {
-  await page.goto('/expedientes');
-  await page.getByRole('link', { name: 'Nuevo expediente' }).click();
+  await abrirAlta(page);
   await campo(page, 'Nombre').fill('Ana');
 
   for (let vez = 0; vez < 2; vez++) {
@@ -86,8 +85,7 @@ test('con datos sin guardar, volver atrás pregunta las veces que haga falta', a
 });
 
 test('tras el alta, volver atrás no lleva al formulario ya enviado', async ({ page }) => {
-  await page.goto('/expedientes');
-  await page.getByRole('link', { name: 'Nuevo expediente' }).click();
+  await abrirAlta(page);
   await rellenarAlta(page);
   await crear(page);
   await expect(page.getByText(/Expediente SUB-\d{4}-\d{6} creado/)).toBeVisible();

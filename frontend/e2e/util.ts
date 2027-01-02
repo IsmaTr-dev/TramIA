@@ -15,6 +15,16 @@ export const pdf = {
 
 export const campo = (page: Page, etiqueta: string) => page.getByLabel(etiqueta, { exact: true });
 
+/**
+ * Desde el buscador, como quien usa la aplicación. Hay que esperar al título: el buscador tiene
+ * campos con las mismas etiquetas, y se rellenarían los suyos mientras carga el alta.
+ */
+export async function abrirAlta(page: Page) {
+  await page.goto('/expedientes');
+  await page.getByRole('link', { name: 'Nuevo expediente' }).click();
+  await expect(page.getByRole('heading', { name: 'Nuevo expediente de subvención' })).toBeVisible();
+}
+
 /** Rellena el alta entera, sin enviarla. */
 export async function rellenarAlta(
   page: Page,
