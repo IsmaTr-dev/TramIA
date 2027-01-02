@@ -56,6 +56,8 @@ Exponer el dominio con una API que usen por igual Angular, `ia-service` y `mcp-s
 
 - Toda escritura exige la cabecera `Idempotency-Key`. El dominio ya la aplica (bloque 2); aquí solo se recibe.
 - Búsqueda: los filtros se combinan. `numero` y `nif` son exactos; `nombre` busca en nombre y apellidos, en cualquier posición, sin distinguir mayúsculas ni tildes (con `translate` de PostgreSQL, sin extensiones). Páginas de 20, 100 como máximo.
+- La búsqueda responde `{contenido, page, size, total}`, con `page` desde 0. Cada resultado lleva `id`, `numero`, `nif`, `nombre`, `apellidos`, `fase` y `creadoEn`.
+- En el alta, la parte `alta` lleva `procedimiento`, `interesado`, `datos` y `documentos`, una lista de `{tipo}` en el mismo orden que los `ficheros`: el primer tipo es el del primer fichero. Si no coinciden en número, es un 400.
 - Ninguna respuesta incluye la ruta de almacenamiento.
 
 ## Documentos
