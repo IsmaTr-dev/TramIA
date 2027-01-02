@@ -15,9 +15,21 @@ spring:
     default-schema: expedientes
     user: ${DB_ADMIN_USER:expedientes_admin}
     password: ${EXPEDIENTES_ADMIN_DB_PASSWORD}
+  servlet:
+    multipart:
+      # nginx admite algo más (30 MB), para que el rechazo lo dé el servicio y diga por qué
+      max-file-size: 10MB
+      max-request-size: 25MB
+  jackson:
+    deserialization:
+      # Los importes llegan como decimales exactos, no como coma flotante
+      use-big-decimal-for-floats: true
 
 server:
   port: 8080
+  tomcat:
+    # Lee lo que sobra de una petición rechazada: si corta, el cliente no ve el error
+    max-swallow-size: 50MB
 
 tramia:
   # Una clave por cada llamante. Con el valor vacío por defecto, si falta una el servicio no arranca
