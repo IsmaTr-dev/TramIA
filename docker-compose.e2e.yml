@@ -1,0 +1,14 @@
+# Para las pruebas de extremo a extremo (scripts/e2e.sh). Solo publica el frontend, en otro
+# puerto, para convivir con el Compose de desarrollo y no tocar sus datos.
+services:
+  postgres:
+    ports: !reset []
+  expedientes-service:
+    ports: !reset []
+  ia-service:
+    ports: !reset []
+  mcp-server:
+    ports: !reset []
+  frontend:
+    ports: !override
+      - "127.0.0.1:4300:80"
