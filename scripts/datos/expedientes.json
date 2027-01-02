@@ -1,0 +1,300 @@
+[
+  {
+    "fase": "SOLICITUD",
+    "interesado": {
+      "nif": "00000011B",
+      "nombre": "Íñigo",
+      "apellidos": "Muñoz Peña",
+      "sexo": "HOMBRE",
+      "email": "inigo.munoz@example.com",
+      "codigoPostal": "41001",
+      "municipio": "Sevilla",
+      "calle": "Sierpes",
+      "numero": "12",
+      "telefono": "600000001",
+      "piso": "2",
+      "letra": "B"
+    },
+    "solicitud": {
+      "titulo": "Huerto urbano del barrio",
+      "descripcion": "Huerto compartido en un solar cedido.",
+      "presupuestoTotal": 12500,
+      "importeSolicitado": 8000,
+      "fechaInicioPrevista": "2027-03-01"
+    }
+  },
+  {
+    "fase": "SOLICITUD",
+    "interesado": {
+      "nif": "00000022E",
+      "nombre": "Lucía",
+      "apellidos": "García Ibáñez",
+      "sexo": "MUJER",
+      "email": "lucia.garcia@example.com",
+      "codigoPostal": "28013",
+      "municipio": "Madrid",
+      "calle": "Arenal",
+      "numero": "4",
+      "telefono": "600000002"
+    },
+    "solicitud": {
+      "titulo": "Biblioteca vecinal",
+      "descripcion": "Fondo inicial y mobiliario para un local de barrio.",
+      "presupuestoTotal": 9800.5,
+      "importeSolicitado": 6000,
+      "fechaInicioPrevista": "2027-04-15"
+    }
+  },
+  {
+    "fase": "SOLICITUD",
+    "interesado": {
+      "nif": "00000033X",
+      "nombre": "Marc",
+      "apellidos": "Puig Serra",
+      "sexo": "HOMBRE",
+      "email": "marc.puig@example.com",
+      "codigoPostal": "08002",
+      "municipio": "Barcelona",
+      "calle": "Ferran",
+      "numero": "21"
+    },
+    "solicitud": {
+      "titulo": "Taller de reparación de bicicletas",
+      "descripcion": "Talleres semanales abiertos.",
+      "presupuestoTotal": 7200,
+      "importeSolicitado": 5000,
+      "fechaInicioPrevista": "2027-02-20"
+    }
+  },
+  {
+    "fase": "SOLICITUD",
+    "interesado": {
+      "nif": "X0000044K",
+      "nombre": "Amina",
+      "apellidos": "El Idrissi",
+      "sexo": "MUJER",
+      "email": "amina.el@example.com",
+      "codigoPostal": "46001",
+      "municipio": "Valencia",
+      "calle": "de la Paz",
+      "numero": "7",
+      "telefono": "600000004",
+      "piso": "1"
+    },
+    "solicitud": {
+      "titulo": "Clases de apoyo escolar",
+      "descripcion": "Refuerzo para primaria por las tardes.",
+      "presupuestoTotal": 15000,
+      "importeSolicitado": 11000,
+      "fechaInicioPrevista": "2027-09-01"
+    }
+  },
+  {
+    "fase": "SOLICITUD",
+    "interesado": {
+      "nif": "00000055D",
+      "nombre": "José Ángel",
+      "apellidos": "Fernández de la Peña",
+      "sexo": "HOMBRE",
+      "email": "jose.fernandez@example.com",
+      "codigoPostal": "15001",
+      "municipio": "A Coruña",
+      "calle": "Real",
+      "numero": "33"
+    },
+    "solicitud": {
+      "titulo": "Recogida de memoria oral",
+      "descripcion": "Entrevistas a mayores del municipio.",
+      "presupuestoTotal": 4300,
+      "importeSolicitado": 3000,
+      "fechaInicioPrevista": "2027-05-10"
+    }
+  },
+  {
+    "fase": "VALORACION",
+    "interesado": {
+      "nif": "00000066C",
+      "nombre": "Begoña",
+      "apellidos": "Etxeberria Agirre",
+      "sexo": "MUJER",
+      "email": "begona.etxeberria@example.com",
+      "codigoPostal": "48005",
+      "municipio": "Bilbao",
+      "calle": "Somera",
+      "numero": "9",
+      "telefono": "600000006",
+      "piso": "3",
+      "letra": "A"
+    },
+    "solicitud": {
+      "titulo": "Comedor comunitario",
+      "descripcion": "Equipamiento de una cocina compartida.",
+      "presupuestoTotal": 32000,
+      "importeSolicitado": 18000,
+      "fechaInicioPrevista": "2027-03-15"
+    }
+  },
+  {
+    "fase": "VALORACION",
+    "interesado": {
+      "nif": "00000077P",
+      "nombre": "Rocío",
+      "apellidos": "Ortega Núñez",
+      "sexo": "MUJER",
+      "email": "rocio.ortega@example.com",
+      "codigoPostal": "29015",
+      "municipio": "Málaga",
+      "calle": "Larios",
+      "numero": "2"
+    },
+    "solicitud": {
+      "titulo": "Punto de reciclaje textil",
+      "descripcion": "Recogida y segunda vida de ropa.",
+      "presupuestoTotal": 11000,
+      "importeSolicitado": 7500,
+      "fechaInicioPrevista": "2027-06-01"
+    }
+  },
+  {
+    "fase": "VALORACION",
+    "interesado": {
+      "nif": "00000011B",
+      "nombre": "Íñigo",
+      "apellidos": "Muñoz Peña",
+      "sexo": "HOMBRE",
+      "email": "inigo.munoz@example.com",
+      "codigoPostal": "41001",
+      "municipio": "Sevilla",
+      "calle": "Sierpes",
+      "numero": "12",
+      "telefono": "600000001",
+      "piso": "2",
+      "letra": "B"
+    },
+    "solicitud": {
+      "titulo": "Riego por goteo del huerto",
+      "descripcion": "Ampliación del huerto urbano.",
+      "presupuestoTotal": 3100,
+      "importeSolicitado": 2000,
+      "fechaInicioPrevista": "2027-07-01"
+    }
+  },
+  {
+    "fase": "RESOLUCION",
+    "interesado": {
+      "nif": "00000088L",
+      "nombre": "Andrés",
+      "apellidos": "Molina Castaño",
+      "sexo": "HOMBRE",
+      "email": "andres.molina@example.com",
+      "codigoPostal": "50001",
+      "municipio": "Zaragoza",
+      "calle": "Alfonso I",
+      "numero": "15",
+      "telefono": "600000008"
+    },
+    "solicitud": {
+      "titulo": "Escuela de música de barrio",
+      "descripcion": "Instrumentos de préstamo.",
+      "presupuestoTotal": 21000,
+      "importeSolicitado": 14000,
+      "fechaInicioPrevista": "2027-09-15"
+    },
+    "valoracion": {
+      "puntuacion": 82,
+      "informe": "Proyecto bien presupuestado y con apoyo vecinal.",
+      "propuesta": "FAVORABLE"
+    }
+  },
+  {
+    "fase": "RESOLUCION",
+    "interesado": {
+      "nif": "00000099F",
+      "nombre": "Núria",
+      "apellidos": "Soler Vidal",
+      "sexo": "MUJER",
+      "email": "nuria.soler@example.com",
+      "codigoPostal": "43003",
+      "municipio": "Tarragona",
+      "calle": "Major",
+      "numero": "5"
+    },
+    "solicitud": {
+      "titulo": "Rutas guiadas accesibles",
+      "descripcion": "Itinerarios para personas con movilidad reducida.",
+      "presupuestoTotal": 8600,
+      "importeSolicitado": 6200,
+      "fechaInicioPrevista": "2027-04-01"
+    },
+    "valoracion": {
+      "puntuacion": 41,
+      "informe": "Faltan detalles sobre la accesibilidad.",
+      "propuesta": "DESFAVORABLE"
+    }
+  },
+  {
+    "fase": "CIERRE",
+    "interesado": {
+      "nif": "00000110H",
+      "nombre": "Pablo",
+      "apellidos": "Suárez Iglesias",
+      "sexo": "HOMBRE",
+      "email": "pablo.suarez@example.com",
+      "codigoPostal": "33003",
+      "municipio": "Oviedo",
+      "calle": "Uría",
+      "numero": "40",
+      "telefono": "600000011"
+    },
+    "solicitud": {
+      "titulo": "Mercado de productores locales",
+      "descripcion": "Puestos y señalización para un mercado mensual.",
+      "presupuestoTotal": 18500,
+      "importeSolicitado": 12000,
+      "fechaInicioPrevista": "2027-03-20"
+    },
+    "valoracion": {
+      "puntuacion": 90,
+      "informe": "Alto impacto en el comercio local.",
+      "propuesta": "FAVORABLE"
+    },
+    "resolucion": {
+      "sentido": "CONCEDIDA",
+      "importeConcedido": 12000,
+      "fecha": "2027-01-02",
+      "motivacion": "Cumple todos los requisitos."
+    }
+  },
+  {
+    "fase": "CIERRE",
+    "interesado": {
+      "nif": "00000022E",
+      "nombre": "Lucía",
+      "apellidos": "García Ibáñez",
+      "sexo": "MUJER",
+      "email": "lucia.garcia@example.com",
+      "codigoPostal": "28013",
+      "municipio": "Madrid",
+      "calle": "Arenal",
+      "numero": "4",
+      "telefono": "600000002"
+    },
+    "solicitud": {
+      "titulo": "Festival de cortometrajes",
+      "descripcion": "Proyecciones al aire libre.",
+      "presupuestoTotal": 25000,
+      "importeSolicitado": 20000,
+      "fechaInicioPrevista": "2027-06-20"
+    },
+    "valoracion": {
+      "puntuacion": 35,
+      "informe": "El presupuesto no está justificado.",
+      "propuesta": "DESFAVORABLE"
+    },
+    "resolucion": {
+      "sentido": "DENEGADA",
+      "fecha": "2027-01-02",
+      "motivacion": "No alcanza la puntuación mínima."
+    }
+  }
+]

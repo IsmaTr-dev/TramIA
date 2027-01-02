@@ -13,7 +13,9 @@ export const pdf = {
   buffer: Buffer.from('%PDF-1.7\nDocumento sintético\n%%EOF'),
 };
 
-export const campo = (page: Page, etiqueta: string) => page.getByLabel(etiqueta, { exact: true });
+/** La etiqueta exacta, lleve o no el asterisco de obligatorio. */
+export const campo = (page: Page, etiqueta: string) =>
+  page.getByLabel(new RegExp(`^\\s*${etiqueta}(\\s*\\*)?\\s*$`));
 
 export const desplegable = (page: Page, etiqueta: string) =>
   page.getByRole('combobox', { name: etiqueta, exact: true });

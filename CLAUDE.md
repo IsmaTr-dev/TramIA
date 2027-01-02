@@ -57,6 +57,12 @@ npm run lint
 npm start
 ```
 
+Cargar los expedientes de ejemplo de `scripts/datos/expedientes.json`, desde la raíz y con Compose en marcha (repetirlo no duplica):
+
+```bash
+python3 scripts/poblar.py
+```
+
 Pruebas de extremo a extremo, desde la raíz. Levantan un sistema aparte en el puerto 4300 y lo borran al acabar; en local usan el Google Chrome instalado:
 
 ```bash
