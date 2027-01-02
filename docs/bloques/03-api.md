@@ -1,6 +1,6 @@
 # Bloque 3: API REST, claves de acceso, documentos y OpenAPI
 
-STATUS: DRAFT · Depende de: 2 · Contexto común: [plan.md](../plan.md)
+STATUS: APPROVED (2027-01-02) · Depende de: 2 · Contexto común: [plan.md](../plan.md)
 
 ## Objetivo
 
