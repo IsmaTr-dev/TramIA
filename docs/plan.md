@@ -53,6 +53,10 @@ El navegador no guarda claves: las añade el proxy. Por eso quien pueda abrir el
 
 **Procedimiento inicial (datos semilla con Flyway):** Solicitud → Valoración → Resolución → Cierre.
 
+## Interfaz
+
+Todas las pantallas siguen la [guía de estilo](estilo.md).
+
 ## API de `expedientes-service`
 
 - `GET /expedientes` (filtros y paginación), `GET /expedientes/{id}`, `POST /expedientes` (datos y ficheros juntos)
@@ -105,6 +109,7 @@ scripts/              comprobaciones y generación de clientes
 evals/                casos sintéticos (PDF + JSON esperado) y resultados
 docs/plan.md          este documento
 docs/bloques/         plan concreto de cada bloque
+docs/estilo.md        guía de estilo de la interfaz; bocetos en docs/bocetos/
 docs/adr/             decisiones: servicios, tools frente a MCP, Java y Python, Messages API frente a Agent SDK, aprobación con `defer`, claves por módulo
 docs/certificacion.md dominio de la guía → dónde se demuestra en el código
 CLAUDE.md  docker-compose.yml  .env.example  .github/workflows/ci.yml
