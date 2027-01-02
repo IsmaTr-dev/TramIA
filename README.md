@@ -28,6 +28,40 @@ La API se puede explorar con Swagger UI en <http://localhost:8080/swagger-ui.htm
 
 Para desarrollar y ejecutar los tests: JDK 25, Node 24, Python 3.14 con `uv`. Los comandos están en [CLAUDE.md](CLAUDE.md).
 
+## Desarrollar el front
+
+Con Compose, el front se compila dentro de la imagen: para ver un cambio hay que reconstruirla. Para que se refresque al guardar, ejecuta Angular en tu máquina y el resto en Docker.
+
+Desde la raíz, levanta los servicios (PostgreSQL arranca como dependencia) y para el front de Docker, si estaba en marcha, porque ocupa el puerto 4200:
+
+```bash
+docker compose up --build -d expedientes-service ia-service mcp-server
+```
+
+```bash
+docker compose stop frontend
+```
+
+Después, desde `frontend` (`npm ci` solo la primera vez o si cambian las dependencias):
+
+```bash
+cd frontend
+```
+
+```bash
+nvm use
+```
+
+```bash
+npm ci
+```
+
+```bash
+npm start
+```
+
+La aplicación queda en <http://localhost:4200>. En lugar de nginx, [frontend/proxy.conf.mjs](frontend/proxy.conf.mjs) reenvía `/api` e `/ia` y pone la clave del `.env`. Antes de dar un cambio por bueno, pruébalo también con `docker compose up --build`, que usa nginx y la compilación de producción.
+
 ## Estado
 
 Bloque 4 (interfaz): se crean y se encuentran expedientes. La API ya los tramita hasta el cierre; el escritorio de tramitación llega en el bloque 5.
