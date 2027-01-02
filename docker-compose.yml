@@ -1,5 +1,14 @@
 name: tramia
 
+# Controles de salud: seguidos al arrancar, para que `depends_on` y `--wait` no esperen de más,
+# y espaciados después, cuando solo sirven para ver el estado
+x-salud: &salud
+  interval: 30s
+  timeout: 5s
+  retries: 3
+  start_period: 60s
+  start_interval: 2s
+
 services:
   postgres:
     image: postgres:18
@@ -15,11 +24,9 @@ services:
       - datos-postgres:/var/lib/postgresql
       - ./db/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
+      <<: *salud
       # Por TCP: durante la inicialización el servidor solo escucha en el socket
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d tramia"]
-      interval: 5s
-      timeout: 3s
-      retries: 20
 
   expedientes-service:
     build: ./expedientes-service
@@ -38,15 +45,13 @@ services:
       postgres:
         condition: service_healthy
     healthcheck:
+      <<: *salud
       # La imagen JRE no trae curl ni wget: se pide por el socket de bash
       test:
         - CMD
         - bash
         - -c
         - exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health HTTP/1.0\r\n\r\n' >&3 && grep -q '"status":"UP"' <&3
-      interval: 5s
-      timeout: 5s
-      retries: 30
 
   ia-service:
     build: ./ia-service
@@ -62,20 +67,16 @@ services:
       postgres:
         condition: service_healthy
     healthcheck:
+      <<: *salud
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
 
   mcp-server:
     build: ./mcp-server
     ports:
       - "127.0.0.1:8001:8001"
     healthcheck:
+      <<: *salud
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
 
   frontend:
     build: ./frontend
@@ -89,10 +90,8 @@ services:
       ia-service:
         condition: service_healthy
     healthcheck:
+      <<: *salud
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
-      interval: 5s
-      timeout: 3s
-      retries: 20
 
 volumes:
   datos-postgres:
